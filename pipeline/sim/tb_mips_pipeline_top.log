@@ -1,0 +1,19 @@
+WARNING: rtl/instruction_memory.v:40: $readmemb(programas/ao_vivo/sort_program.bin): Not enough words in the file for the requested range [0:63].
+WARNING: rtl/instruction_memory.v:40: $readmemb(tb/smoke_test.bin): Not enough words in the file for the requested range [0:63].
+VCD info: dumpfile sim/tb_mips_pipeline_top.vcd opened for output.
+=== Smoke Test: Processador MIPS Pipeline Completo ===
+OK     [t0]: $8 = 5
+OK     [t1]: $9 = 10
+OK     [t2]: $10 = 15
+OK     [t3]: $11 = 10
+OK     [t4]: $12 = 10
+OK     [t5]: $13 = 20
+OK     [ch tomado)]: $14 = 222
+OK     [lou o 111)]: $24 = 0
+OK     [t7 (sll)]: $15 = 20
+OK     [o do jump)]: $16 = 777
+OK     [lou o 999)]: $25 = 0
+OK     [mem[0]]: 10
+=== Resultado: 12/12 testes passaram ===
+TODOS OS TESTES PASSARAM
+tb/tb_mips_pipeline_top.v:117: $finish called at 1016000 (1ps)

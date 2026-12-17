@@ -1,0 +1,22 @@
+WARNING: rtl/instruction_memory.v:40: $readmemb(programas/ao_vivo/sort_program.bin): Not enough words in the file for the requested range [0:63].
+VCD info: dumpfile sim/tb_seven_seg_decoder.vcd opened for output.
+=== Testbench Decodificador de 7 Segmentos (16 digitos) ===
+OK     [digito 0]: seg=1000000
+OK     [digito 1]: seg=1111001
+OK     [digito 2]: seg=0100100
+OK     [digito 3]: seg=0110000
+OK     [digito 4]: seg=0011001
+OK     [digito 5]: seg=0010010
+OK     [digito 6]: seg=0000010
+OK     [digito 7]: seg=1111000
+OK     [digito 8]: seg=0000000
+OK     [digito 9]: seg=0010000
+OK     [digito a]: seg=0001000
+OK     [digito b]: seg=0000011
+OK     [digito c]: seg=1000110
+OK     [digito d]: seg=0100001
+OK     [digito e]: seg=0000110
+OK     [digito f]: seg=0001110
+=== Resultado: 16/16 testes passaram ===
+TODOS OS TESTES PASSARAM
+tb/tb_seven_seg_decoder.v:67: $finish called at 160000 (1ps)

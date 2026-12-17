@@ -1,0 +1,27 @@
+WARNING: rtl/instruction_memory.v:40: $readmemb(programas/ao_vivo/sort_program.bin): Not enough words in the file for the requested range [0:63].
+VCD info: dumpfile sim/tb_branch_jump_pipeline.vcd opened for output.
+=== Teste direcionado de desvios (beq / bne / j) - Pipeline ===
+OK     [beq tomado pula (s0 deve ser 0)]: $16 = 0
+OK     [beq nao tomado segue (s1=2)]: $17 = 2
+OK     [bne tomado pula (s2 deve ser 0)]: $18 = 0
+OK     [bne nao tomado segue (s3=4)]: $19 = 4
+OK     [laco com bne para tras: t3=0]: $11 = 0
+OK     [laco com bne para tras: 3 voltas]: $20 = 3
+OK     [j pula (s5 deve ser 0)]: $21 = 0
+OK     [alvo do j executa (s6=6)]: $22 = 6
+OK     [beq dependente de addi anterior pula]: $23 = 0
+OK     [bne logo apos lw, nao tomado (t8=11)]: $24 = 11
+OK     [beq apos lw, tomado pula (t9=0)]: $25 = 0
+OK     [instr. apos desvio tomado nao executa]: $26 = 0
+OK     [desvio na sombra nao desvia (k1=14)]: $27 = 14
+OK     [j pula gp (deve ser 0)]: $28 = 0
+OK     [j pula sp (deve ser 0)]: $29 = 0
+OK     [alvo do segundo j executa (fp=17)]: $30 = 17
+OK     [ultimo alvo executa (ra=18)]: $31 = 18
+OK     [sw antes do lw gravou 7]: mem[0] = 7
+OK     [sw na trajetoria errada (apos j) descartado]: mem[10] = 0
+OK     [sw pulado por branch nao grava]: mem[11] = 0
+OK     [PC final]: 160 (preso no laco 'j 39')
+=== Resultado: 21/21 testes passaram ===
+TODOS OS TESTES PASSARAM
+tb/tb_branch_jump_pipeline.v:216: $finish called at 2516000 (1ps)

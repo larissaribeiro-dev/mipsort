@@ -1,0 +1,17 @@
+WARNING: rtl/instruction_memory.v:40: $readmemb(programas/ao_vivo/sort_program.bin): Not enough words in the file for the requested range [0:63].
+VCD info: dumpfile sim/tb_alu.vcd opened for output.
+=== Testbench ULA ===
+OK     [AND]: a=-16711936 b=267390960 ctrl=0000 -> result=251662080, zero=0
+OK     [OR]: a=-16711936 b=267390960 ctrl=0001 -> result=-983056, zero=0
+OK     [ADD simples]: a=10 b=15 ctrl=0010 -> result=25, zero=0
+OK     [ADD -> zero]: a=-5 b=5 ctrl=0010 -> result=0, zero=1
+OK     [SUB simples]: a=20 b=8 ctrl=0110 -> result=12, zero=0
+OK     [SUB negativo]: a=5 b=10 ctrl=0110 -> result=-5, zero=0
+OK     [SUB igual (branch)]: a=7 b=7 ctrl=0110 -> result=0, zero=1
+OK     [SLT verdadeiro]: a=-3 b=4 ctrl=0111 -> result=1, zero=0
+OK     [SLT falso]: a=9 b=2 ctrl=0111 -> result=0, zero=1
+OK     [NOR]: a=65535 b=-65536 ctrl=1100 -> result=0, zero=1
+OK     [SLL (1 << 2)]: a=1 b=2 ctrl=0100 -> result=4, zero=0
+=== Resultado: 11/11 testes passaram ===
+TODOS OS TESTES PASSARAM
+tb/tb_alu.v:113: $finish called at 11000 (1ps)

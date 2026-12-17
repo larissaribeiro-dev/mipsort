@@ -1,0 +1,22 @@
+WARNING: rtl/instruction_memory.v:40: $readmemb(programas/ao_vivo/sort_program.bin): Not enough words in the file for the requested range [0:63].
+=== Teste do desvio decidido no EX - Pipeline ===
+OK     [1a instr. apos beq tomado descartada]: $16 = 0
+OK     [2a instr. (sw) apos beq tomado descartada]: mem[1] = 0
+OK     [alvo do beq executa (s1=2)]: $17 = 2
+OK     [bne c/ forward EX/MEM: 1a pulada]: $18 = 0
+OK     [bne c/ forward EX/MEM: 2a pulada]: $19 = 0
+OK     [bne c/ forward MEM/WB nao tomado]: $20 = 5
+OK     [beq no EX ganha do j no ID (s5=0)]: $21 = 0
+OK     [beq no EX ganha do j no ID (s6=0)]: $22 = 0
+OK     [alvo do beq executa (s7=8)]: $23 = 8
+OK     [j no caminho errado nao pulou]: $27 = 0
+OK     [beq apos lw: 1a pulada]: $24 = 0
+OK     [beq apos lw: 2a pulada]: $25 = 0
+OK     [alvo do beq apos lw executa]: $26 = 13
+OK     [sw antes do lw gravou 9]: mem[2] = 9
+OK     [j parado por load-use ainda pula (gp=0)]: $28 = 0
+OK     [alvo do j parado executa (sp=7)]: $29 = 7
+OK     [PC final]: 116 (preso no laco 'j 29')
+=== Resultado: 17/17 testes passaram ===
+TODOS OS TESTES PASSARAM
+tb/tb_branch_ex_pipeline.v:200: $finish called at 1516000 (1ps)

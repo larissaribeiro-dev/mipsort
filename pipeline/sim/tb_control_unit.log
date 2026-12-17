@@ -1,0 +1,28 @@
+WARNING: rtl/instruction_memory.v:40: $readmemb(programas/ao_vivo/sort_program.bin): Not enough words in the file for the requested range [0:63].
+VCD info: dumpfile sim/tb_control_unit.vcd opened for output.
+=== Testbench Unidade de Controle ===
+OK     [R-type]
+OK     [addi]
+OK     [lw]
+OK     [sw]
+OK     [beq]
+OK     [bne]
+OK     [j]
+OK     [Opcode Invalido]
+OK     [param: novo opcode do R-type e' R-type]
+OK     [param: novo opcode do addi e' addi]
+OK     [param: novo opcode do lw e' lw]
+OK     [param: novo opcode do sw e' sw]
+OK     [param: novo opcode do beq e' beq]
+OK     [param: novo opcode do bne e' bne]
+OK     [param: novo opcode do j e' j]
+OK     [param: opcode antigo do R-type nao vale]
+OK     [param: opcode antigo do addi nao vale]
+OK     [param: opcode antigo do lw nao vale]
+OK     [param: opcode antigo do sw nao vale]
+OK     [param: opcode antigo do beq nao vale]
+OK     [param: opcode antigo do bne nao vale]
+OK     [param: opcode antigo do j nao vale]
+=== Resultado: 22/22 testes passaram ===
+TODOS OS TESTES PASSARAM
+tb/tb_control_unit.v:149: $finish called at 22000 (1ps)

@@ -1,0 +1,10 @@
+WARNING: rtl/instruction_memory.v:40: $readmemb(programas/ao_vivo/sort_program.bin): Not enough words in the file for the requested range [0:63].
+VCD info: dumpfile sim/tb_mem_wb_register.vcd opened for output.
+=== Testbench MEM/WB Register ===
+OK: read_data_out=77 alu_result_out=55 write_reg_out=9
+OK     [vetor 2: flags opostos passam sozinhos]
+OK     [reg_write=0 propaga (sw nao escreve registrador)]
+OK     [reset zera todas as saidas]
+=== Resultado: 4/4 testes passaram ===
+TODOS OS TESTES PASSARAM
+tb/tb_mem_wb_register.v:106: $finish called at 46000 (1ps)

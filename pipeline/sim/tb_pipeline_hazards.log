@@ -1,0 +1,33 @@
+WARNING: rtl/instruction_memory.v:40: $readmemb(programas/ao_vivo/sort_program.bin): Not enough words in the file for the requested range [0:63].
+VCD info: dumpfile sim/tb_pipeline_hazards.vcd opened for output.
+=== Teste direcionado de hazards (forwarding / load-use) - Pipeline ===
+OK     [forward MEM/WB no rt]: $16 = 7
+OK     [forward MEM/WB no rs]: $17 = 8
+OK     [forward EX/MEM nos 2 operandos]: $18 = 16
+OK     [$0 no rt, dist. 1: nao encaminha]: $19 = 3
+OK     [$0 no rt, dist. 2: nao encaminha]: $20 = 3
+OK     [$0 no rs, dist. 1: nao encaminha]: $21 = 3
+OK     [$0 no rs, dist. 2: nao encaminha]: $22 = 3
+OK     [$0 no rt, escrita no mesmo ciclo]: $23 = 3
+OK     [$0 no rs, escrita no mesmo ciclo]: $26 = 3
+OK     [sw nao gera forward no rt (dist. 1)]: $27 = 24
+OK     [sw nao gera forward no rs (dist. 2)]: $28 = 24
+OK     [sll com forward EX/MEM]: $29 = 12
+OK     [sll com forward MEM/WB]: $30 = 20
+OK     [load-use so' no rt]: $31 = 10
+OK     [lw a distancia 2 (forward MEM/WB)]: $2 = 14
+OK     [load-use nos dois operandos]: $4 = 14
+OK     [load-use no sll]: $7 = 14
+OK     [lw de memoria nunca escrita = 0]: $13 = 0
+OK     [prioridade EX/MEM sobre MEM/WB]: $24 = 6
+OK     [lw para $0 seguido de leitura de $0]: $14 = 3
+OK     [mem[0] intacta (bolha nao escreve)]: mem[0] = 7
+OK     [sw dado com forward (mem[1])]: mem[1] = 21
+OK     [sw dado com forward (mem[2])]: mem[2] = 21
+OK     [sw com load-use no dado]: mem[3] = 7
+OK     [sw com forward EX/MEM]: mem[4] = 42
+OK     [sw com forward MEM/WB]: mem[5] = 77
+OK     [regs[0]]: $0 do banco continua 0
+=== Resultado: 27/27 testes passaram ===
+TODOS OS TESTES PASSARAM
+tb/tb_pipeline_hazards.v:254: $finish called at 2016000 (1ps)

@@ -1,0 +1,16 @@
+WARNING: rtl/instruction_memory.v:40: $readmemb(programas/ao_vivo/sort_program.bin): Not enough words in the file for the requested range [0:63].
+VCD info: dumpfile sim/tb_branch_operands_pipeline.vcd opened for output.
+=== Teste direcionado dos operandos de beq/bne - Pipeline ===
+OK     [beq c/ rt de ID/EX, tomado (s0=0)]: $16 = 0
+OK     [bne c/ rt de ID/EX, tomado (s1=0)]: $17 = 0
+OK     [bne c/ rt de ID/EX, nao tomado (s2=3)]: $18 = 3
+OK     [beq c/ rt 2 instr. antes, nao tomado]: $19 = 4
+OK     [beq c/ rt 2 instr. antes, tomado]: $20 = 0
+OK     [beq: so' o MSB difere, nao toma]: $21 = 6
+OK     [bne: so' o MSB difere, toma]: $22 = 0
+OK     [beq: iguais com MSB ligado, toma]: $23 = 0
+OK     [beq: so' o bit 16 difere, nao toma]: $24 = 9
+OK     [bne: so' o bit 16 difere, toma]: $25 = 0
+=== Resultado: 10/10 testes passaram ===
+TODOS OS TESTES PASSARAM
+tb/tb_branch_operands_pipeline.v:217: $finish called at 3016000 (1ps)

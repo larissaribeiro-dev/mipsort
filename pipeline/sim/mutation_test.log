@@ -1,0 +1,99 @@
+B1   SOBREVIVEU  branch ignora rt produzido por ID/EX       
+B2   MORTO       branch ignora rt produzido por EX/MEM      tb_hazard_detection_unit
+B3   MORTO       comparador ignora o bit mais significativo tb_branch_operands_pipeline
+B4   MORTO       comparador ignora bits altos (>15)         tb_branch_operands_pipeline
+F1   MORTO       forward_a: sem EX/MEM                      tb_branch_jump_pipeline,tb_de10lite_top_pipeline,tb_forwarding_unit,tb
+F2   MORTO       forward_a: sem MEM/WB                      tb_branch_ex_pipeline,tb_branch_jump_pipeline,tb_de10lite_top_pipeline
+F3   MORTO       forward_b: sem EX/MEM                      tb_branch_ex_pipeline,tb_branch_operands_pipeline,tb_de10lite_top_pipe
+F4   MORTO       forward_b: sem MEM/WB                      tb_branch_jump_pipeline,tb_branch_operands_pipeline,tb_forwarding_unit
+F5   MORTO       forward_a: EX/MEM codifica 01 (troca)      tb_branch_jump_pipeline,tb_de10lite_top_pipeline,tb_forwarding_unit,tb
+F6   MORTO       forward_a: sem checar $0 (EX/MEM)          tb_forwarding_unit,tb_pipeline_hazards
+F7   MORTO       forward_b: sem checar $0 (MEM/WB)          tb_forwarding_unit,tb_pipeline_hazards
+F8   MORTO       forward_b: sem checar reg_write (EX/MEM)   tb_forwarding_unit,tb_pipeline_hazards
+F9   MORTO       forward_a: sem checar reg_write (MEM/WB)   tb_forwarding_unit,tb_pipeline_hazards
+T1   MORTO       mux A: EX/MEM usa dado do MEM/WB           tb_branch_jump_pipeline,tb_de10lite_top_pipeline,tb_mips_pipeline_top,
+T2   MORTO       mux B: MEM/WB ignora dado do load          tb_mips_pipeline_top,tb_pipeline_hazards
+T3   MORTO       sw sem forwarding do dado                  tb_de10lite_top_pipeline,tb_pipeline_hazards,tb_sort_program
+T4   MORTO       destino ignora reg_dst (rd)                tb_branch_operands_pipeline,tb_de10lite_top_pipeline,tb_mips_pipeline_
+T5   MORTO       flush do jump sem qualificar por pc_write  tb_branch_ex_pipeline
+T6   MORTO       branch offset sem <<2                      tb_branch_ex_pipeline,tb_branch_jump_pipeline,tb_branch_operands_pipel
+T7   MORTO       branch relativo a PC em vez de PC+4        tb_branch_ex_pipeline,tb_branch_jump_pipeline,tb_branch_operands_pipel
+T8   MORTO       jump sem <<2                               tb_branch_ex_pipeline,tb_branch_jump_pipeline,tb_branch_operands_pipel
+T9   MORTO       bne com polaridade invertida               tb_branch_ex_pipeline,tb_branch_jump_pipeline,tb_branch_operands_pipel
+T10  MORTO       beq com polaridade invertida               tb_branch_ex_pipeline,tb_branch_jump_pipeline,tb_branch_operands_pipel
+T11  MORTO       branch nunca desvia                        tb_branch_ex_pipeline,tb_branch_jump_pipeline,tb_branch_operands_pipel
+BX1  MORTO       branch no EX nao descarta a 2a instrucao (ID/EX) tb_branch_ex_pipeline,tb_branch_jump_pipeline,tb_branch_operands_pipel
+BX2  MORTO       branch no EX nao descarta a 1a instrucao (IF/ID) tb_branch_ex_pipeline,tb_branch_jump_pipeline,tb_de10lite_top_pipeline
+BX3  MORTO       bolha no ID/EX mantem o beq (desvia 2x)    tb_branch_ex_pipeline,tb_branch_jump_pipeline,tb_branch_operands_pipel
+BX4  MORTO       sem forwarding EX/MEM no operando A (ULA e branch) tb_branch_jump_pipeline,tb_branch_operands_pipeline,tb_de10lite_top_pi
+T12  MORTO       imediato sem extensao de sinal             tb_branch_jump_pipeline,tb_sign_extend
+T18  MORTO       PC+4 vira PC+8                             tb_branch_ex_pipeline,tb_branch_jump_pipeline,tb_branch_operands_pipel
+A5   MORTO       flag zero invertida                        tb_alu
+X1   MORTO       imem sem zerar (X alem do programa)        tb_instruction_memory
+X2   MORTO       dmem sem zerar (X)                         tb_branch_ex_pipeline,tb_branch_jump_pipeline,tb_data_memory,tb_pipeli
+J1   SOBREVIVEU  jump sem os 4 bits altos do PC+4           
+T13  MORTO       jump nunca atualiza PC                     tb_branch_ex_pipeline,tb_branch_jump_pipeline,tb_de10lite_top_pipeline
+T14  MORTO       MEM/WB perde mem_to_reg (lw vira ALU)      tb_branch_ex_pipeline,tb_branch_jump_pipeline,tb_de10lite_top_pipeline
+T15  MORTO       sll sem tratamento especial                tb_branch_operands_pipeline,tb_de10lite_top_pipeline,tb_mips_pipeline_
+T16  MORTO       sll: rt sem forwarding                     tb_branch_operands_pipeline,tb_pipeline_hazards
+T17  MORTO       sw grava dado do estagio EX (errado)       tb_branch_ex_pipeline,tb_branch_jump_pipeline,tb_de10lite_top_pipeline
+H1   MORTO       sem stall de load-use                      tb_branch_ex_pipeline,tb_branch_jump_pipeline,tb_de10lite_top_pipeline
+H2   MORTO       load-use so' checa rs                      tb_hazard_detection_unit,tb_pipeline_hazards
+H3   MORTO       load-use so' checa rt                      tb_branch_ex_pipeline,tb_branch_jump_pipeline,tb_de10lite_top_pipeline
+H4   MORTO       sem stall branch dep. de ID/EX             tb_hazard_detection_unit
+H5   MORTO       sem stall branch dep. de EX/MEM            tb_hazard_detection_unit
+H6   MORTO       stall nao congela PC                       tb_branch_jump_pipeline,tb_de10lite_top_pipeline,tb_hazard_detection_u
+H7   MORTO       stall nao segura IF/ID                     tb_branch_ex_pipeline,tb_de10lite_top_pipeline,tb_hazard_detection_uni
+H8   MORTO       stall nao injeta bolha                     tb_branch_jump_pipeline,tb_hazard_detection_unit
+H9   MORTO       sem flush em desvio                        tb_branch_ex_pipeline,tb_branch_jump_pipeline,tb_de10lite_top_pipeline
+H10  MORTO       hazard ID/EX sem checar $0                 tb_hazard_detection_unit
+H11  MORTO       hazard EX/MEM sem checar $0                tb_hazard_detection_unit
+H12  MORTO       branch_ex sem checar reg_write             tb_hazard_detection_unit
+H13  MORTO       branch_mem sem checar reg_write            tb_hazard_detection_unit
+R1   MORTO       banco permite escrever em $0               tb_register_file
+R2   MORTO       banco sem bypass write-first (porta 1)     tb_branch_jump_pipeline,tb_de10lite_top_pipeline,tb_pipeline_hazards,t
+R3   MORTO       banco sem bypass write-first (porta 2)     tb_de10lite_top_pipeline,tb_pipeline_hazards,tb_register_file,tb_sort_
+R4   MORTO       leitura porta 1 sem forcar $0=0            tb_pipeline_hazards,tb_register_file
+R5   MORTO       leitura porta 2 sem forcar $0=0            tb_pipeline_hazards,tb_register_file
+R6   MORTO       banco ignora reg_write                     tb_branch_ex_pipeline,tb_branch_jump_pipeline,tb_mips_pipeline_top,tb_
+I1   MORTO       IF/ID flush nao vira NOP                   tb_branch_ex_pipeline,tb_branch_jump_pipeline,tb_de10lite_top_pipeline
+I2   MORTO       IF/ID stall nao segura pc_plus4            tb_branch_ex_pipeline,tb_if_id_register
+I3   MORTO       IF/ID: stall vence flush                   tb_if_id_register
+D1   MORTO       bolha ID/EX nao zera reg_write             tb_id_ex_register
+D2   MORTO       bolha ID/EX nao zera mem_write             tb_branch_jump_pipeline,tb_de10lite_top_pipeline,tb_id_ex_register,tb_
+D3   MORTO       bolha ID/EX nao zera mem_read              tb_id_ex_register
+D4   MORTO       ID/EX sem flush                            tb_branch_ex_pipeline,tb_branch_jump_pipeline,tb_branch_operands_pipel
+D5   MORTO       ID/EX rt <- rd                             tb_branch_ex_pipeline,tb_branch_jump_pipeline,tb_branch_operands_pipel
+D6   MORTO       ID/EX perde shamt                          tb_de10lite_top_pipeline,tb_id_ex_register,tb_mips_pipeline_top,tb_pip
+E1   MORTO       EX/MEM perde mem_write                     tb_branch_ex_pipeline,tb_branch_jump_pipeline,tb_de10lite_top_pipeline
+E2   MORTO       EX/MEM write_data <- alu_result            tb_branch_ex_pipeline,tb_branch_jump_pipeline,tb_de10lite_top_pipeline
+E3   MORTO       EX/MEM reg_write sempre 1                  tb_branch_ex_pipeline,tb_branch_jump_pipeline,tb_ex_mem_register,tb_mi
+W1   MORTO       MEM/WB perde destino                       tb_branch_ex_pipeline,tb_branch_jump_pipeline,tb_branch_operands_pipel
+W2   MORTO       MEM/WB reg_write sempre 1                  tb_branch_ex_pipeline,tb_branch_jump_pipeline,tb_mem_wb_register,tb_mi
+A1   MORTO       slt sem sinal                              tb_alu
+A2   MORTO       sub vira add                               tb_alu,tb_mips_pipeline_top
+A3   MORTO       sll vira srl                               tb_alu,tb_branch_operands_pipeline,tb_de10lite_top_pipeline,tb_mips_pi
+A4   MORTO       nor vira or                                tb_alu
+C1   MORTO       bne sem branch_ne                          tb_branch_ex_pipeline,tb_branch_jump_pipeline,tb_branch_operands_pipel
+C2   MORTO       sw sem mem_write                           tb_branch_ex_pipeline,tb_branch_jump_pipeline,tb_control_unit,tb_de10l
+C3   MORTO       lw sem mem_read (deixa de gerar stall)     tb_branch_ex_pipeline,tb_branch_jump_pipeline,tb_control_unit,tb_de10l
+C4   MORTO       addi sem reg_write                         tb_branch_ex_pipeline,tb_branch_jump_pipeline,tb_branch_operands_pipel
+C5   MORTO       j sem jump                                 tb_branch_ex_pipeline,tb_branch_jump_pipeline,tb_control_unit,tb_de10l
+C6   MORTO       alu_control slt->sub                       tb_alu_control,tb_de10lite_top_pipeline,tb_sort_program
+P1   MORTO       opcode do R-type ignora o parametro (valor fixo) tb_control_unit
+P2   MORTO       opcode do addi ignora o parametro (valor fixo) tb_control_unit
+P3   MORTO       opcode do lw ignora o parametro (valor fixo) tb_control_unit
+P4   MORTO       opcode do sw ignora o parametro (valor fixo) tb_control_unit
+P5   MORTO       opcode do beq ignora o parametro (valor fixo) tb_control_unit
+P6   MORTO       opcode do bne ignora o parametro (valor fixo) tb_control_unit
+P7   MORTO       opcode do j ignora o parametro (valor fixo) tb_control_unit
+P8   MORTO       funct do add ignora o parametro (valor fixo) tb_alu_control
+P9   MORTO       funct do sub ignora o parametro (valor fixo) tb_alu_control
+P10  MORTO       funct do and ignora o parametro (valor fixo) tb_alu_control
+P11  MORTO       funct do or ignora o parametro (valor fixo) tb_alu_control
+P12  MORTO       funct do slt ignora o parametro (valor fixo) tb_alu_control
+P13  MORTO       funct do sll ignora o parametro (valor fixo) tb_alu_control
+M1   MORTO       dmem grava zero                            tb_branch_ex_pipeline,tb_branch_jump_pipeline,tb_data_memory,tb_de10li
+M2   MORTO       dmem endereco sem >>2                      tb_branch_ex_pipeline,tb_data_memory,tb_de10lite_top_pipeline,tb_pipel
+M3   MORTO       dmem escreve sempre                        tb_branch_jump_pipeline,tb_data_memory,tb_de10lite_top_pipeline,tb_mip
+TOTAL=98 MORTOS=96 NAO-MORTOS=2

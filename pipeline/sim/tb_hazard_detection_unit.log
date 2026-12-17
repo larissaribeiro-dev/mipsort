@@ -1,0 +1,21 @@
+WARNING: rtl/instruction_memory.v:40: $readmemb(programas/ao_vivo/sort_program.bin): Not enough words in the file for the requested range [0:63].
+VCD info: dumpfile sim/tb_hazard_detection_unit.vcd opened for output.
+=== Testbench Hazard Detection Unit ===
+OK     [sem hazard]: pc_write=1 if_id_stall=0 id_ex_flush=0 if_id_flush=0
+OK     [load-use classico]: pc_write=0 if_id_stall=1 id_ex_flush=1 if_id_flush=0
+OK     [LW sem dependencia]: pc_write=1 if_id_stall=0 id_ex_flush=0 if_id_flush=0
+OK     [branch depende de ID/EX]: pc_write=0 if_id_stall=1 id_ex_flush=1 if_id_flush=0
+OK     [branch depende de EX/MEM]: pc_write=0 if_id_stall=1 id_ex_flush=1 if_id_flush=0
+OK     [strucao normal usa forwarding, nao stall]: pc_write=1 if_id_stall=0 id_ex_flush=0 if_id_flush=0
+OK     [branch/jump tomado]: pc_write=1 if_id_stall=0 id_ex_flush=0 if_id_flush=1
+OK     [load-use so no rt]: pc_write=0 if_id_stall=1 id_ex_flush=1 if_id_flush=0
+OK     [lw com destino $0 nao para]: pc_write=1 if_id_stall=0 id_ex_flush=0 if_id_flush=0
+OK     [branch com $0 vs NOP em ID/EX nao para]: pc_write=1 if_id_stall=0 id_ex_flush=0 if_id_flush=0
+OK     [branch com $0 vs NOP em EX/MEM nao para]: pc_write=1 if_id_stall=0 id_ex_flush=0 if_id_flush=0
+OK     [ID/EX sem reg_write nao para branch]: pc_write=1 if_id_stall=0 id_ex_flush=0 if_id_flush=0
+OK     [EX/MEM sem reg_write nao para branch]: pc_write=1 if_id_stall=0 id_ex_flush=0 if_id_flush=0
+OK     [branch depende so do rs (ID/EX)]: pc_write=0 if_id_stall=1 id_ex_flush=1 if_id_flush=0
+OK     [instrucao normal vs EX/MEM: forwarding]: pc_write=1 if_id_stall=0 id_ex_flush=0 if_id_flush=0
+=== Resultado: 15/15 testes passaram ===
+TODOS OS TESTES PASSARAM
+tb/tb_hazard_detection_unit.v:153: $finish called at 15000 (1ps)

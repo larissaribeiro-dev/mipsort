@@ -1,0 +1,20 @@
+WARNING: rtl/instruction_memory.v:40: $readmemb(programas/ao_vivo/sort_program.bin): Not enough words in the file for the requested range [0:63].
+VCD info: dumpfile sim/tb_forwarding_unit.vcd opened for output.
+=== Testbench Forwarding Unit ===
+OK     [sem hazard]: forward_a=00 forward_b=00
+OK     [EX hazard no rs]: forward_a=10 forward_b=00
+OK     [EX hazard no rt]: forward_a=00 forward_b=10
+OK     [MEM hazard no rs]: forward_a=01 forward_b=00
+OK     [prioridade EX/MEM sobre MEM/WB]: forward_a=10 forward_b=00
+OK     [ forwarding quando reg_write=0]: forward_a=00 forward_b=00
+OK     [$0 nunca gera forwarding]: forward_a=00 forward_b=00
+OK     [MEM hazard no rt]: forward_a=00 forward_b=01
+OK     [prioridade EX/MEM no rt]: forward_a=00 forward_b=10
+OK     [rs de MEM/WB e rt de EX/MEM]: forward_a=01 forward_b=10
+OK     [MEM/WB sem reg_write]: forward_a=00 forward_b=00
+OK     [EX/MEM sem reg_write (rt)]: forward_a=00 forward_b=00
+OK     [$0 de MEM/WB nao encaminha]: forward_a=00 forward_b=00
+OK     [0 de EX/MEM nao encaminha (rt)]: forward_a=00 forward_b=00
+=== Resultado: 14/14 testes passaram ===
+TODOS OS TESTES PASSARAM
+tb/tb_forwarding_unit.v:142: $finish called at 14000 (1ps)

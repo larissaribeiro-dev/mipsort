@@ -1,0 +1,15 @@
+WARNING: rtl/instruction_memory.v:40: $readmemb(programas/ao_vivo/sort_program.bin): Not enough words in the file for the requested range [0:63].
+VCD info: dumpfile sim/tb_register_file.vcd opened for output.
+=== Testbench Banco de Registradores ===
+OK     [$0 fixo em zero]: read_data1=0
+OK     [leitura normal apos escrita]: read_data1=123
+OK     [write-first (mesmo ciclo)]: read_data1=999
+OK     [leitura dupla]: rd1=7 rd2=8
+OK     [write-first porta 2]: rd2=55
+OK     [$0 no mesmo ciclo]: rd1=00000000 rd2=00000000
+OK     [regs[0]]: continua 0
+OK     [sem reg_write nao escreve]: read_data1=0
+OK     [reset zera os registradores]
+=== Resultado: 9/9 testes passaram ===
+TODOS OS TESTES PASSARAM
+tb/tb_register_file.v:170: $finish called at 97000 (1ps)

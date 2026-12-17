@@ -1,0 +1,13 @@
+WARNING: rtl/instruction_memory.v:40: $readmemb(programas/ao_vivo/sort_program.bin): Not enough words in the file for the requested range [0:63].
+WARNING: rtl/data_memory.v:50: $readmemb(tb/mem_test.bin): Not enough words in the file for the requested range [0:255].
+VCD info: dumpfile sim/tb_data_memory.vcd opened for output.
+=== Testbench Memoria de Dados ===
+OK     [leitura pre-carregada]: endereco=8 read_data=22222222
+OK     [leitura apos escrita]: endereco=20 read_data=cafecafe
+OK     [sem escrita quando mem_write=0]: endereco=24 read_data=00000000
+OK     [memoria inicia zerada]: endereco=100 read_data=00000000
+OK     [porta de debug independente]: debug_data=22222222 read_data=cafecafe
+OK     [debug ve escrita]: debug_data=12345678
+=== Resultado: 6/6 testes passaram ===
+TODOS OS TESTES PASSARAM
+tb/tb_data_memory.v:123: $finish called at 36000 (1ps)

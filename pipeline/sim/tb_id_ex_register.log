@@ -1,0 +1,12 @@
+WARNING: rtl/instruction_memory.v:40: $readmemb(programas/ao_vivo/sort_program.bin): Not enough words in the file for the requested range [0:63].
+VCD info: dumpfile sim/tb_id_ex_register.vcd opened for output.
+=== Testbench ID/EX Register ===
+OK     [latch normal]: read_data1_out=10 reg_write_out=1 rd_out=7
+OK     [latch de todos os campos e sinais de controle]
+OK     [flush/bolha]: todos os sinais de controle zerados
+OK     [bolha zera dados e campos de registrador]
+OK     [latch normal apos flush]
+OK     [reset zera as saidas]
+=== Resultado: 6/6 testes passaram ===
+TODOS OS TESTES PASSARAM
+tb/tb_id_ex_register.v:162: $finish called at 56000 (1ps)
