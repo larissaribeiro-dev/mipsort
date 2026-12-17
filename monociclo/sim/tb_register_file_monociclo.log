@@ -1,0 +1,13 @@
+WARNING: rtl/instruction_memory.v:34: $readmemb(programas/ao_vivo/sort_program.bin): Not enough words in the file for the requested range [0:63].
+VCD info: dumpfile sim/tb_register_file_monociclo.vcd opened for output.
+=== Testando Register File ===
+OK     [Escrita e Leitura normais]: read_data1=deadbeef
+OK     [Reset zerou os registradores]: read_data1=0
+OK     [$0 fixo em zero mesmo apos tentativa de escrita]: read_data1=0
+OK     [leitura normal apos escrita anterior]: read_data1=7b
+OK     [sem write-first: leitura ve o valor antigo no mesmo ciclo]: read_data1=7b
+OK     [apos a borda de clock, o valor novo passa a valer]: read_data1=3e7
+OK     [leitura dupla]: rd1=7 rd2=8
+=== Resultado: 7/7 testes passaram ===
+TODOS OS TESTES PASSARAM
+tb/tb_register_file_monociclo.v:134: $finish called at 131000 (1ps)

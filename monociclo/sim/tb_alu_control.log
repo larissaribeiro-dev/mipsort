@@ -1,0 +1,14 @@
+WARNING: rtl/instruction_memory.v:34: $readmemb(programas/ao_vivo/sort_program.bin): Not enough words in the file for the requested range [0:63].
+VCD info: dumpfile sim/tb_alu_control.vcd opened for output.
+=== Testbench ALU Control ===
+OK     [/addi->ADD]: alu_ctrl=0010
+OK     [q/bne->SUB]: alu_ctrl=0110
+OK     [R:add]: alu_ctrl=0010
+OK     [R:sub]: alu_ctrl=0110
+OK     [R:and]: alu_ctrl=0000
+OK     [R:or]: alu_ctrl=0001
+OK     [R:slt]: alu_ctrl=0111
+OK     [R:sll]: alu_ctrl=0100
+=== Resultado: 8/8 testes passaram ===
+TODOS OS TESTES PASSARAM
+tb/tb_alu_control.v:68: $finish called at 8000 (1ps)

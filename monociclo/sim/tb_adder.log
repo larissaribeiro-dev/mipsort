@@ -1,0 +1,12 @@
+WARNING: rtl/instruction_memory.v:34: $readmemb(programas/ao_vivo/sort_program.bin): Not enough words in the file for the requested range [0:63].
+VCD info: dumpfile sim/tb_adder.vcd opened for output.
+=== Testbench Somador ===
+OK     [zero + zero]: 0 + 0 = 0
+OK     [soma simples]: 10 + 20 = 30
+OK     [PC + 4]: 64 + 4 = 68
+OK     [PC+4 + offset negativo]: 32 + -12 = 20
+OK     [estouro (max + 1 = 0)]: -1 + 1 = 0
+OK     [maior positivo + 1]: 2147483647 + 1 = -2147483648
+=== Resultado: 6/6 testes passaram ===
+TODOS OS TESTES PASSARAM
+tb/tb_adder.v:64: $finish called at 6000 (1ps)

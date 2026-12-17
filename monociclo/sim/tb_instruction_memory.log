@@ -1,0 +1,14 @@
+WARNING: rtl/instruction_memory.v:34: $readmemb(programas/ao_vivo/sort_program.bin): Not enough words in the file for the requested range [0:63].
+WARNING: rtl/instruction_memory.v:34: $readmemb(tb/mem_test.bin): Not enough words in the file for the requested range [0:255].
+VCD info: dumpfile sim/tb_instruction_memory.vcd opened for output.
+=== Testbench Memoria de Instrucoes ===
+OK: endereco=0 instruction=00000000
+OK: endereco=4 instruction=11111111
+OK: endereco=8 instruction=22222222
+OK: endereco=12 instruction=33333333
+OK: endereco=16 instruction=deadbeef
+OK: endereco=6 instruction=11111111
+OK: endereco=100 instruction=00000000
+=== Resultado: 7/7 testes passaram ===
+TODOS OS TESTES PASSARAM
+tb/tb_instruction_memory.v:76: $finish called at 7000 (1ps)

@@ -1,0 +1,15 @@
+WARNING: rtl/instruction_memory.v:34: $readmemb(programas/ao_vivo/sort_program.bin): Not enough words in the file for the requested range [0:63].
+VCD info: dumpfile sim/tb_branch_jump_monociclo.vcd opened for output.
+=== Teste direcionado de desvios (beq / bne / j) - Monociclo ===
+OK     [beq tomado pula (s0 deve ser 0)]: $16 = 0
+OK     [beq nao tomado segue (s1=2)]: $17 = 2
+OK     [bne tomado pula (s2 deve ser 0)]: $18 = 0
+OK     [bne nao tomado segue (s3=4)]: $19 = 4
+OK     [laco com bne para tras: t3=0]: $11 = 0
+OK     [laco com bne para tras: 3 voltas]: $20 = 3
+OK     [j pula (s5 deve ser 0)]: $21 = 0
+OK     [alvo do j executa (s6=6)]: $22 = 6
+OK     [PC final]: 72 (preso no laco 'j 18')
+=== Resultado: 9/9 testes passaram ===
+TODOS OS TESTES PASSARAM
+tb/tb_branch_jump_monociclo.v:171: $finish called at 816000 (1ps)

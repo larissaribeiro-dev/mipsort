@@ -1,0 +1,13 @@
+WARNING: rtl/instruction_memory.v:34: $readmemb(programas/ao_vivo/sort_program.bin): Not enough words in the file for the requested range [0:63].
+VCD info: dumpfile sim/tb_pc_register.vcd opened for output.
+=== Testbench Registrador do PC ===
+OK     [reset zera o PC]: pc=0
+OK     [reset tem prioridade sobre next_pc]: pc=0
+OK     [carrega next_pc (4)]: pc=4
+OK     [carrega next_pc (8)]: pc=8
+OK     [sem borda de clock, pc nao muda]: pc=8
+OK     [reset e' sincrono (espera a borda)]: pc=8
+OK     [reset zera na borda]: pc=0
+=== Resultado: 7/7 testes passaram ===
+TODOS OS TESTES PASSARAM
+tb/tb_pc_register.v:90: $finish called at 46000 (1ps)

@@ -1,0 +1,11 @@
+WARNING: rtl/instruction_memory.v:34: $readmemb(tb/sort_program.bin): Not enough words in the file for the requested range [0:63].
+WARNING: rtl/instruction_memory.v:34: $readmemb(tb/sort_program.bin): Not enough words in the file for the requested range [0:63].
+VCD info: dumpfile sim/tb_de10lite_top_monociclo.vcd opened for output.
+=== Testbench DE10-Lite Top (monociclo) - 6 displays ===
+OK     [apos reset e sort: vetor nos 6 displays]: HEX5..0 mostram 1 3 4 7 8 9
+OK     [N_ITEMS=4]: 4 displays acesos (v[0..3]) e HEX1/HEX0 apagados
+OK     [KEY[1] nao altera os displays]: HEX5..0 mostram 1 3 4 7 8 9
+OK     [reset reinicia e o vetor volta ordenado]: HEX5..0 mostram 1 3 4 7 8 9
+=== Resultado: 4/4 testes passaram ===
+TODOS OS TESTES PASSARAM
+tb/tb_de10lite_top_monociclo.v:136: $finish called at 108991000 (1ps)
