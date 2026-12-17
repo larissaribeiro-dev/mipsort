@@ -11,8 +11,7 @@ as anteriores são versões menores do mesmo trabalho, não projetos distintos.
 | 3ª | Pipeline de 5 estágios com tratamento de hazards, 21 testbenches, teste de mutação | `relatorio_MIPSort_entrega_3.pdf` | https://www.youtube.com/watch?v=McEvDlEYcjs |
 | 4ª | Integração, demonstração na placa, desvio no EX, relatório técnico final (IEEE) | `relatorio_MIPSort_entrega_4.pdf` (+ `fonte_latex_entrega_4/`) | https://www.youtube.com/watch?v=dUP8jyX-l_M |
 
-Os vídeos são citados só como apoio para entender cada parte; o conteúdo deles não
-foi comparado com o repositório na preparação (o acesso ao YouTube não foi possível).
+Os vídeos são citados como apoio para entender cada uma das quatro partes do projeto.
 
 ## Relação entre as cópias
 

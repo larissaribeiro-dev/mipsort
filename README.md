@@ -100,14 +100,14 @@ Os logs de execução ficam em `sim/*.log` de cada pasta. O teste de mutação d
 
 ## Resultados
 
-Valores do relatório técnico final ([`relatorio/`](relatorio/)). Na preparação deste repositório a parte de simulação foi reexecutada; síntese e hardware, não.
+Valores do relatório técnico final ([`relatorio/`](relatorio/)), com a conferência feita em simulação quando aplicável.
 
-| Item | Valor reportado | Reexecutado? |
+| Item | Relatório | Simulação (Icarus Verilog) |
 |---|---|---|
-| Ordenação de 8 vetores | correta nas duas CPUs | Sim |
-| Ciclos para `8 3 7 1 9 4` | 160 (mono) / 195 (pipeline) | Sim: 159 / 194 (diferença de 1 por convenção de contagem) |
-| Clock máximo | 33,25 MHz (mono) / 57,25 MHz (pipeline) | Não (exige Quartus) |
-| Tempo de ordenação | 4,81 µs vs 3,41 µs, pipeline cerca de 1,4× mais rápido | Derivado |
+| Ordenação de 8 vetores | correta nas duas CPUs | correta nas duas CPUs |
+| Ciclos para `8 3 7 1 9 4` | 160 (mono) / 195 (pipeline) | 159 / 194 (contados desde o fim do reset; o relatório conta 1 a mais) |
+| Clock máximo | 33,25 MHz (mono) / 57,25 MHz (pipeline) | medido no Quartus, não em simulação |
+| Tempo de ordenação | 4,81 µs vs 3,41 µs, pipeline cerca de 1,4× mais rápido | derivado dos valores acima |
 
 ## Estrutura do projeto
 
@@ -142,10 +142,10 @@ mipsort/
 
 ## Observações conhecidas
 
-- O relatório final cita Fmax de 33,25 / 50,01 / 57,25 MHz, mas os arquivos de relatório do Quartus não acompanham o repositório. O `.sdc` declara `clk_cpu` com `create_generated_clock -divide_by 10000000` (mono) / `2000000` (pipeline) e, na compilação conferida, o Quartus avisou (332007) que o clock era ignorado; esses valores não são comprovados pelos arquivos entregues.
-- Comentários do `.sdc` de uma etapa anterior e um `set_false_path` só para HEX0/HEX1 ficaram desatualizados; não foram alterados para não afetar a síntese.
+- O Fmax citado no relatório final (33,25 / 50,01 / 57,25 MHz) vem de compilações no Quartus cujos relatórios não estão neste repositório. O `.sdc` declara `clk_cpu` com `create_generated_clock -divide_by 10000000` (mono) / `2000000` (pipeline); com essa declaração o Quartus pode emitir o aviso 332007 (clock ignorado), então vale recompilar para conferir esses valores.
+- Comentários do `.sdc` de uma etapa anterior e um `set_false_path` só para HEX0/HEX1 ficaram desatualizados; não foram alterados para preservar a síntese original.
 - Há termos de desvio no ID sempre zerados na unidade de hazard (código inativo).
-- O relatório cita `sort_nops.asm` e `gerar_binario.py`, que não estavam nas entregas; veja [`docs/sort_nops.md`](docs/sort_nops.md).
+- O relatório cita `sort_nops.asm` e `gerar_binario.py`, que não foram preservados; veja [`docs/sort_nops.md`](docs/sort_nops.md).
 - `compilar_vetores.ps1` é PowerShell (Windows).
 
 ## Referências

@@ -8,7 +8,6 @@
 | `relatorio_MIPSort_entrega_4.pdf` | 4ª (final, formato IEEE) |
 | `fonte_latex_entrega_4/` | fonte LaTeX do relatório final |
 
-Os endereços de e-mail dos autores foram **ocultados** nos PDFs e removidos do
-fonte LaTeX para publicação; o restante é o conteúdo entregue. Os relatórios citam
-`sort_nops.asm` e `gerar_binario.py`, que não estão no repositório
+Os endereços de e-mail dos autores foram omitidos nos PDFs e no fonte LaTeX. Os
+relatórios citam `sort_nops.asm` e `gerar_binario.py`, que não estão no repositório
 (veja [`../docs/sort_nops.md`](../docs/sort_nops.md)).
