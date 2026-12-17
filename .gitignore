@@ -1,0 +1,12 @@
+# Artefatos do Quartus (regeneraveis ao compilar)
+db/
+incremental_db/
+output_files/
+*.qws
+*.bak
+# Artefatos de simulacao (os .log ficam versionados como evidencia dos testes)
+*.vcd
+*.vvp
+# Binarios de sintese: distribuidos em GitHub Releases
+*.sof
+*.pof

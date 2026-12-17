@@ -1,0 +1,9 @@
+* text=auto
+*.qsf -text
+*.qpf -text
+*.sdc -text
+*.ps1 -text
+*.bin binary
+*.sof binary
+*.pdf binary
+*.png binary

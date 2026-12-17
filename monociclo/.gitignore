@@ -1,0 +1,12 @@
+# Artefatos gerados pelo Quartus (regeneraveis ao compilar)
+db/
+incremental_db/
+output_files/
+*.qws
+
+# Artefatos de simulacao (os .log ficam versionados como evidencia dos testes)
+sim/*.vcd
+sim/*.vvp
+
+# Backups
+*.bak
