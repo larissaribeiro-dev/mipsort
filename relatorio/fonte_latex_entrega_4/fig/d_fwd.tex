@@ -1,0 +1,14 @@
+\begin{tabular}{@{}lccccccccc@{}}
+\toprule
+Instru\c{c}\~ao & \textbf{1} & \textbf{2} & \textbf{3} & \textbf{4} & \textbf{5} & \textbf{6} & \textbf{7} & \textbf{8} & \textbf{9}\\
+\midrule
+\texttt{4: addi \$a0, \$0, 0} & IF & ID & EX & MEM & WB &  &  &  & \\
+\texttt{8: addi \$t0, \$0, 8} &  & IF & ID & EX & MEM & WB &  &  & \\
+\texttt{12: sw \$t0, 0(\$a0)} &  &  & IF & ID & \cellcolor{blue!15}EX$^{M W}$ & MEM & WB &  & \\
+\texttt{16: addi \$t0, \$0, 3} &  &  &  & IF & ID & \cellcolor{blue!15}EX$^{W}$ & MEM & WB & \\
+\texttt{20: sw \$t0, 4(\$a0)} &  &  &  &  & IF & ID & \cellcolor{blue!15}EX$^{M}$ & MEM & WB\\
+\texttt{24: addi \$t0, \$0, 7} &  &  &  &  &  & IF & ID & \cellcolor{blue!15}EX$^{W}$ & MEM\\
+\texttt{28: sw \$t0, 8(\$a0)} &  &  &  &  &  &  & IF & ID & \cellcolor{blue!15}EX$^{M}$\\
+\texttt{32: addi \$t0, \$0, 1} &  &  &  &  &  &  &  & IF & ID\\
+\texttt{36: sw \$t0, 12(\$a0)} &  &  &  &  &  &  &  &  & IF\\
+\bottomrule\end{tabular}

@@ -1,0 +1,128 @@
+% Caminho de dados do MIPSort com pipeline de 5 estagios (mips_pipeline_top.v).
+% Desenhado a partir do RTL: salto decidido no ID, desvio (beq/bne) decidido no
+% EX com os operandos ja' encaminhados, hazard_detection_unit gerando stall
+% (PC, IF/ID, ID/EX); flush do IF/ID (salto) e do IF/ID e ID/EX (desvio tomado).
+\begin{tikzpicture}[
+  x=1cm, y=1cm, >=stealth, font=\scriptsize,
+  blk/.style={draw, thick, fill=white, align=center, inner sep=2pt},
+  unit/.style={draw, thick, rounded corners=2pt, fill=gray!12, align=center, inner sep=2pt},
+  pipe/.style={draw, thick, fill=gray!25, minimum width=0.32cm, minimum height=6.4cm, anchor=south},
+  mux/.style={draw, thick, fill=white, rounded corners=3pt, minimum width=0.28cm, minimum height=0.85cm, inner sep=0pt},
+  dat/.style={->, thick},
+  ctl/.style={->, densely dashed, gray!60!black},
+  fex/.style={->, thick, blue!65!black},
+  fwb/.style={->, thick, green!45!black},
+  lbl/.style={font=\tiny, inner sep=1pt},
+  stg/.style={font=\small\bfseries}
+]
+
+% ---------------- registradores de pipeline ----------------
+\foreach \x/\n in {3.9/{IF/ID}, 8.6/{ID/EX}, 12.9/{EX/MEM}, 15.5/{MEM/WB}}{
+  \node[pipe] at (\x,0.3) {};
+  \node[font=\tiny\bfseries] at (\x,7.05) {\n};
+}
+\foreach \x/\n in {1.9/IF, 6.25/ID, 10.75/EX, 14.2/MEM, 16.5/WB}{
+  \node[stg] at (\x,-2.2) {\n};
+}
+
+% ---------------- IF ----------------
+\node[mux, minimum height=1.1cm] (pcmux) at (0.25,3.5) {};
+\node[blk, minimum width=0.6cm, minimum height=0.9cm] (pc) at (1.05,3.5) {PC};
+\node[blk, minimum width=1.2cm, minimum height=1.5cm] (im) at (2.55,3.5) {Mem.\\instr.};
+\node[blk, minimum width=0.6cm] (add4) at (2.55,5.5) {$+4$};
+\draw[dat] (pcmux.east) -- (pc.west);
+\draw[dat] (pc.east) -- (im.west);
+\draw[dat] (1.6,3.5) |- (add4.west);
+\draw[dat] (add4.east) -- node[lbl, above]{PC+4} (3.74,5.5);
+\draw[dat] (3.3,5.5) |- (0.15,6.25) -- (0.15,4.05);
+\draw[dat] (im.east) -- node[lbl, above]{instr.} (3.74,3.5);
+
+% ---------------- ID ----------------
+\node[unit, minimum width=1.5cm] (ctrl) at (5.6,6.05) {Controle};
+\node[blk, minimum width=1.6cm, minimum height=1.9cm] (rf) at (5.4,3.5) {Banco de\\registradores\\[-1pt]\tiny(write-first)};
+\node[blk, minimum width=1.2cm] (sx) at (5.4,1.5) {Extensão\\de sinal};
+\node[blk, minimum width=1.3cm] (alvos) at (7.2,5.15) {alvos de\\desvio e salto};
+\draw[dat] (4.06,6.05) -- node[lbl, above, pos=0.45]{opcode} (ctrl.west);
+\draw[dat] (4.06,3.5) -- node[lbl, above, pos=0.5]{rs, rt} (rf.west);
+\draw[dat] (4.06,1.5) -- node[lbl, above, pos=0.45]{imm} (sx.west);
+\draw[dat] (4.06,5.15) -- node[lbl, above, pos=0.3]{PC+4} (alvos.west);
+% dados lidos -> ID/EX
+\draw[dat] ($(rf.east)+(0,0.4)$) -- (8.44,3.9);
+\draw[dat] ($(rf.east)+(0,-0.4)$) -- (8.44,3.1);
+\draw[dat] (sx.east) -- (8.44,1.5);
+\draw[dat] (6.75,1.5) -- (6.75,4.7) -- ($(alvos.south)+(-0.45,0)$);
+\draw[dat] (ctrl.east) -- node[lbl, above]{sinais de controle} (8.44,6.05);
+\draw[dat] (alvos.east) -- node[lbl, above, pos=0.5]{alvo desv.} (8.44,5.15);
+\draw[dat] (alvos.north) |- (0.0,6.5) -- (0.0,4.05);
+\node[lbl, above] at (1.9,6.5) {alvo do salto (ID)};
+\node[lbl, below] at (1.9,6.25) {PC+4};
+
+% ---------------- hazard detection ----------------
+\node[unit] (hdu) at (6.25,8.6) {Detecção de perigos \tiny(hazard\_detection\_unit)};
+\draw[ctl] (hdu.west) -| node[lbl, above, pos=0.2]{pc\_write} (pc.north);
+\draw[ctl] ($(hdu.west)+(0,-0.15)$) -| node[lbl, below, pos=0.6]{stall / flush} (3.9,6.75);
+\draw[ctl] (hdu.east) -| node[lbl, above, pos=0.3]{bolha} (8.6,6.72);
+
+% ---------------- EX ----------------
+\node[mux] (fa) at (9.75,3.9) {};
+\node[mux] (fb) at (9.75,3.1) {};
+\node[mux] (as) at (10.55,2.6) {};
+\node[blk, minimum width=0.9cm, minimum height=1.6cm] (alu) at (11.7,3.5) {ULA};
+\node[mux] (rd) at (10.55,0.8) {};
+\node[unit] (fwd) at (11.2,-0.55) {Forwarding \tiny(forwarding\_unit)};
+\draw[dat] (8.76,3.9) -- (fa.west);
+\draw[dat] (8.76,3.1) -- (fb.west);
+\draw[dat] (fa.east) -- ($(alu.west)+(0,0.4)$);
+\draw[dat] (fb.east) -- ($(as.west)+(0,0.25)$);
+\draw[dat] (8.76,1.5) -| (10.2,2.35) -- ($(as.west)+(0,-0.25)$);
+\draw[dat] (as.east) -- ($(alu.west)+(0,-0.9)$);
+\draw[dat] (8.76,0.8) -- node[lbl, above, pos=0.35]{rt / rd} (rd.west);
+\draw[dat] (alu.east) -- node[lbl, above, pos=0.35]{result.} (12.74,3.5);
+\draw[dat] (10.0,3.1) -- (10.0,1.95) -- node[lbl, above, pos=0.6]{dado do sw} (12.74,1.95);
+\draw[dat] (rd.east) -- node[lbl, above, pos=0.7]{reg. destino} (12.74,0.8);
+\draw[ctl] ($(fwd.north)+(-1.3,0)$) -- ($(fb.south)+(-0.02,0)$);
+\draw[ctl] ($(fwd.north)+(-1.5,0)$) -- (9.7,2.0) -| ($(fa.south)+(0.05,0)$);
+\node[lbl, right, gray!60!black] at (9.75,1.4) {forward\_a/b};
+
+% comparador do desvio no EX (operandos ja' encaminhados)
+\node[blk, circle, inner sep=0.5pt] (eq) at (11.15,5.55) {$=$};
+\draw[dat] (10.55,3.9) |- ($(eq.west)+(0,-0.1)$);
+\draw[dat] (10.0,3.1) |- ($(eq.west)+(0,0.1)$);
+% alvo do desvio (vindo do ID/EX) -> mux do PC
+\draw[dat] (8.76,5.15) -- (9.0,5.15) |- (0.3,7.6) -- (0.3,4.05);
+\node[lbl, above] at (6.6,7.6) {alvo do desvio (via ID/EX)};
+% desvio tomado no EX: escolhe o alvo no PC e descarta IF/ID e ID/EX
+\draw[ctl] (eq.east) -- ++(0.35,0) |- node[lbl, right, pos=0.25]{taken (EX)} (12.3,6.9) -| (8.75,6.72);
+\draw[ctl] (8.75,6.9) -| (4.05,6.72);
+\node[lbl, gray!60!black] at (6.3,6.75) {flush IF/ID e ID/EX};
+
+% encaminhamento EX/MEM -> EX (azul)
+\draw[fex] (13.25,3.5) -- (13.25,4.75) -| (9.35,3.3);
+\draw[fex] (9.35,4.15) -- ($(fa.west)+(0,0.25)$);
+\draw[fex] (9.35,3.35) -- ($(fb.west)+(0,0.25)$);
+\node[lbl, above, blue!65!black] at (11.3,4.75) {encaminhamento EX/MEM};
+
+% ---------------- MEM ----------------
+\node[blk, minimum width=1.3cm, minimum height=1.9cm] (dm) at (14.2,3.1) {Mem.\\dados};
+\draw[dat] (13.06,3.5) -- (dm.west |- 0,3.5);
+\draw[dat] (13.06,1.95) -| ($(dm.south)+(-0.3,0)$);
+\draw[dat] (dm.east |- 0,3.1) -- (15.34,3.1);
+\draw[dat] (13.25,3.5) |- (15.34,4.35);
+\draw[dat] (13.06,0.8) -- (15.34,0.8);
+\draw[ctl] (13.6,0.8) |- ($(fwd.east)+(0,0.1)$);
+
+% ---------------- WB ----------------
+\node[mux] (wb) at (16.35,3.7) {};
+\draw[dat] (15.66,3.1) -| (15.95,3.45) -- ($(wb.west)+(0,-0.25)$);
+\draw[dat] (15.66,4.35) -| (15.95,3.95) -- ($(wb.west)+(0,0.25)$);
+\draw[ctl] (16.1,0.8) |- ($(fwd.east)+(0,-0.12)$);
+% write-back -> banco (preto) e encaminhamento MEM/WB -> EX (verde)
+\draw[dat] (wb.east) -- (17.0,3.7) |- (4.55,-1.3) |- ($(rf.west)+(0,-0.45)$);
+\draw[fwb] (9.15,-1.3) -- (9.15,3.65) -- ($(fa.west)+(0,-0.25)$);
+\draw[fwb] (9.15,2.85) -- ($(fb.west)+(0,-0.25)$);
+\node[lbl, above] at (13.0,-1.3) {dado a escrever (WB) --- também encaminhado ao EX (verde)};
+\draw[dat] (15.66,0.8) -- (16.6,0.8) |- (4.35,-1.6) |- ($(rf.west)+(0,-0.75)$);
+\node[lbl, below] at (13.0,-1.6) {registrador destino (WB)};
+\node[lbl, left] at (4.35,2.6) {escrita};
+
+\end{tikzpicture}

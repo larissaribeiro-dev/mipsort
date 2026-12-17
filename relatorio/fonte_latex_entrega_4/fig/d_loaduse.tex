@@ -1,0 +1,22 @@
+\begin{tabular}{@{}lccccccccccccc@{}}
+\toprule
+Instru\c{c}\~ao & \textbf{29} & \textbf{30} & \textbf{31} & \textbf{32} & \textbf{33} & \textbf{34} & \textbf{35} & \textbf{36} & \textbf{37} & \textbf{38} & \textbf{39} & \textbf{40} & \textbf{41}\\
+\midrule
+\texttt{60: slt \$t0, \$s0, \$a1} & WB &  &  &  &  &  &  &  &  &  &  &  & \\
+\texttt{64: beq \$t0, \$0, exit1} & MEM & WB &  &  &  &  &  &  &  &  &  &  & \\
+\texttt{68: addi \$s1, \$s0, -1} & EX & MEM & WB &  &  &  &  &  &  &  &  &  & \\
+\texttt{72: slt \$t0, \$s1, \$0} & ID & \cellcolor{blue!15}EX$^{M}$ & MEM & WB &  &  &  &  &  &  &  &  & \\
+\texttt{76: bne \$t0, \$0, exit2} & IF & ID & \cellcolor{blue!15}EX$^{M}$ & MEM & WB &  &  &  &  &  &  &  & \\
+\texttt{80: sll \$t1, \$s1, 2} &  & IF & ID & EX & MEM & WB &  &  &  &  &  &  & \\
+\texttt{84: add \$t2, \$a0, \$t1} &  &  & IF & ID & \cellcolor{blue!15}EX$^{M}$ & MEM & WB &  &  &  &  &  & \\
+\texttt{88: lw \$t3, 0(\$t2)} &  &  &  & IF & ID & \cellcolor{blue!15}EX$^{M}$ & MEM & WB &  &  &  &  & \\
+\texttt{92: lw \$t4, 4(\$t2)} &  &  &  &  & IF & ID & \cellcolor{blue!15}EX$^{W}$ & MEM & WB &  &  &  & \\
+\texttt{96: slt \$t0, \$t4, \$t3} &  &  &  &  &  & IF & ID & \cellcolor{orange!35}ID & \cellcolor{blue!15}EX$^{W}$ & MEM & WB &  & \\
+\texttt{100: beq \$t0, \$0, exit2} &  &  &  &  &  &  & IF & \cellcolor{orange!35}IF & ID & \cellcolor{blue!15}EX$^{M}$ & MEM & WB & \\
+\textit{bolha} &  &  &  &  &  &  &  & \cellcolor{gray!25}EX & \cellcolor{gray!25}MEM & \cellcolor{gray!25}WB &  &  & \\
+\texttt{104: sw \$t4, 0(\$t2)} &  &  &  &  &  &  &  &  & IF & ID & EX & MEM & WB\\
+\texttt{108: sw \$t3, 4(\$t2)} &  &  &  &  &  &  &  &  &  & IF & ID & EX & MEM\\
+\texttt{112: addi \$s1, \$s1, -1} &  &  &  &  &  &  &  &  &  &  & IF & ID & EX\\
+\texttt{116: j for2tst} &  &  &  &  &  &  &  &  &  &  &  & IF & ID\\
+\texttt{120: addi \$s0, \$s0, 1} &  &  &  &  &  &  &  &  &  &  &  &  & IF\\
+\bottomrule\end{tabular}

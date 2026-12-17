@@ -1,0 +1,659 @@
+\documentclass[conference]{IEEEtran}
+\IEEEoverridecommandlockouts
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage[brazil]{babel}
+\usepackage{cite}
+\usepackage{amsmath,amssymb}
+\usepackage{graphicx}
+\usepackage{booktabs}
+\usepackage{array}
+\usepackage{listings}
+\usepackage[table]{xcolor}
+\usepackage{tikz}
+\usetikzlibrary{calc}
+\usepackage{url}
+\usepackage[hidelinks]{hyperref}
+
+\renewcommand{\lstlistingname}{Listing}
+% mesmos titulos fixos dos relatorios anteriores (template IEEE em ingles)
+\addto\captionsbrazil{%
+  \renewcommand{\tablename}{Table}%
+  \renewcommand{\abstractname}{Abstract}%
+  \renewcommand{\refname}{References}}
+\def\IEEEkeywordsname{Index Terms}
+\lstset{
+  basicstyle=\ttfamily\scriptsize, numbers=none,
+  frame=single, breaklines=true, columns=fullflexible,
+  keywordstyle=\bfseries, commentstyle=\itshape\color{gray},
+  showstringspaces=false
+}
+\lstdefinelanguage{VerilogX}[]{Verilog}{morekeywords={localparam,always,assign,wire,reg}}
+\lstdefinelanguage{MIPS}{morekeywords={add,sub,and,or,slt,sll,addi,lw,sw,beq,bne,j,nop},sensitive=true,morecomment=[l]\#}
+
+% recorte das capturas do GTKWave: tira o painel lateral e a barra de titulo
+\newcommand{\onda}[2][\columnwidth]{\includegraphics[width=#1,trim=285 12 12 100,clip]{#2}}
+% diagramas instrucao x ciclo extraidos da simulacao
+\newcommand{\diag}[1]{{\scriptsize\setlength{\tabcolsep}{2.6pt}\renewcommand{\arraystretch}{1.05}\input{#1}}}
+\newcommand{\legenda}{\scriptsize Legenda: \colorbox{blue!15}{EX$^{M}$/EX$^{W}$} operando encaminhado de EX/MEM (M) ou MEM/WB (W); \colorbox{orange!35}{repetido} est\'agio parado (\textit{stall}); \colorbox{gray!25}{bolha} bolha inserida pelo \textit{stall}; \colorbox{red!25}{$\times$} instru\c{c}\~ao descartada (\textit{flush}), que segue como bolha.}
+\newcommand{\lstcap}[1]{\par{\footnotesize\refstepcounter{lstlisting}Listing~\thelstlisting.~#1\par}}
+
+% >>> link do video no YouTube (item 5 da rubrica) <<<
+\newcommand{\linkvideo}{\textbf{\url{https://youtu.be/dUP8jyX-l_M}}}
+
+\begin{document}
+
+\title{MIPSort: Processador MIPS com Pipeline de Cinco Est\'agios --- Relat\'orio T\'ecnico Final\thanks{Trabalho desenvolvido para a disciplina de Arquitetura de Sistemas Digitais e Laborat\'orio, referente \`a 4\textsuperscript{a} entrega (entrega final, 11/12/2026).}}
+
+\author{
+\IEEEauthorblockN{1\textsuperscript{st} Larissa Souza}
+\IEEEauthorblockA{\textit{Depto. Engenharia da Computa\c{c}\~ao} \\
+\textit{Universidade Federal do Amazonas}\\
+Manaus, Brasil}
+\and
+\IEEEauthorblockN{2\textsuperscript{nd} Samy Mallmann}
+\IEEEauthorblockA{\textit{Depto. Engenharia da Computa\c{c}\~ao} \\
+\textit{Universidade Federal do Amazonas}\\
+Manaus, Brasil}
+\and
+\IEEEauthorblockN{3\textsuperscript{rd} Paulo Filho}
+\IEEEauthorblockA{\textit{Depto. Engenharia da Computa\c{c}\~ao} \\
+\textit{Universidade Federal do Amazonas}\\
+Manaus, Brasil}
+}
+
+\maketitle
+
+\begin{abstract}
+Este documento \'e o relat\'orio t\'ecnico final do projeto MIPSort: um processador MIPS de 32 bits com pipeline de cinco est\'agios (IF, ID, EX, MEM, WB), descrito em Verilog e embarcado na placa FPGA DE10-Lite, que executa o algoritmo de ordena\c{c}\~ao por inser\c{c}\~ao do enunciado. O relat\'orio descreve cada bloco funcional do processador, com o c\'odigo implementado e o \textit{testbench} que o valida, e o caminho de dados completo, com encaminhamento (\textit{forwarding}), \textit{stall} de \textit{load-use} e descarte (\textit{flush}) em desvios e saltos. Mostra tamb\'em, com simula\c{c}\~oes, como cada perigo surge no programa: desligando um mecanismo por vez, o vetor sai errado. A solu\c{c}\~ao em hardware permite rodar o mesmo bin\'ario do monociclo, em 195 ciclos, contra 377 ciclos da alternativa em software com 37 \texttt{nop}s no assembly. A valida\c{c}\~ao re\'une 21 \textit{testbenches} com 256 verifica\c{c}\~oes e nenhuma falha, al\'em de um teste de muta\c{c}\~ao que detectou 96 de 98 defeitos injetados. No clock m\'aximo de cada vers\~ao, o pipeline (57,25~MHz) ordena o vetor 1,4 vez mais r\'apido que o monociclo (33,25~MHz); na placa, com o mesmo tempo por est\'agio, termina em cerca de um quarto do tempo.
+\end{abstract}
+
+\begin{IEEEkeywords}
+MIPS, pipeline, forwarding, hazards, Verilog, FPGA
+\end{IEEEkeywords}
+
+\section{Introdu\c{c}\~ao}
+
+Este trabalho foi desenvolvido na disciplina de Arquitetura de Sistemas Digitais e Laborat\'orio. O enunciado pede que a equipe implemente, em Verilog, um processador MIPS com pipeline de cinco est\'agios, tratando os tr\^es tipos cl\'assicos de perigo descritos por Patterson e Hennessy~\cite{patterson}: de dados, de controle e estruturais. O processador deve ser modular e parametrizado, embarcado em FPGA e validado executando o algoritmo de ordena\c{c}\~ao por inser\c{c}\~ao (\textit{sort/swap}) do enunciado, com o mapeamento $v \rightarrow$ \$a0, $n \rightarrow$ \$a1, $i \rightarrow$ \$s0 e $j \rightarrow$ \$s1.
+
+O projeto foi feito em quatro etapas. Na primeira, a equipe traduziu o algoritmo para assembly MIPS (33 instru\c{c}\~oes, com o \textit{swap} inline, porque o processador n\~ao tem \texttt{jal}/\texttt{jr} nem pilha) e construiu o montador que gera o c\'odigo de m\'aquina. Na segunda, implementou o MIPS monociclo e o executou na placa. Na terceira, dividiu o caminho de dados em cinco est\'agios e tratou os perigos. Esta entrega final integra tudo: descreve e valida cada bloco, demonstra o programa na placa e compara as solu\c{c}\~oes de perigo em hardware e em software.
+
+A Tabela~I relaciona os itens da avalia\c{c}\~ao final com as se\c{c}\~oes deste relat\'orio.
+
+\begin{table}[htbp]
+\caption{Itens da avalia\c{c}\~ao final e onde s\~ao tratados}
+\centering
+\footnotesize
+\begin{tabular}{@{}>{\raggedright\arraybackslash}p{5.2cm}l@{}}
+\toprule
+Item & Se\c{c}\~ao \\
+\midrule
+1) Integra\c{c}\~ao e teste dos blocos funcionais & III e VII \\
+2) Demonstra\c{c}\~ao de um programa executando no MIPS & VII-C e IX \\
+3) Caminho de dados completo com pipeline e perigos de controle & IV e V \\
+4) Relat\'orio: blocos, c\'odigo e testes de cada bloco & III \\
+5) V\'ideo da apresenta\c{c}\~ao no YouTube & IX-C \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\section{Plataforma e Ferramentas}
+
+\subsection{Hardware}
+
+O alvo \'e a placa DE10-Lite (Terasic)~\cite{de10lite}, com o FPGA Intel MAX10 10M50DAF484C7G. O clock de 50~MHz (\texttt{MAX10\_CLK1\_50}) passa por um divisor que gera o clock da CPU, definido pelo par\^ametro \texttt{CPU\_CLK\_HZ} do topo da placa (com a restri\c{c}\~ao correspondente no arquivo \texttt{.sdc}). \texttt{KEY[0]} \'e o reset e reinicia o programa; \texttt{KEY[1]} n\~ao \'e usado. Os seis mostradores de sete segmentos exibem o vetor inteiro ao mesmo tempo (\texttt{HEX5} $=$ v[0], \ldots, \texttt{HEX0} $=$ v[5]).
+
+\subsection{Software e Ferramentas}
+
+\begin{itemize}
+\item Verilog (IEEE 1364-2001), com o caminho de dados parametrizado pela largura \texttt{WIDTH} (testado com 16, 32 e 64 bits; na placa, 32). A instru\c{c}\~ao tem sempre 32 bits;
+\item Intel Quartus Prime Lite~\cite{quartus}, para s\'intese, pinagem, an\'alise de timing e grava\c{c}\~ao na DE10-Lite;
+\item Icarus Verilog 12 (\texttt{iverilog}/\texttt{vvp}) para os \textit{testbenches}, com formas de onda vistas no GTKWave;
+\item Python 3, no montador e no teste de muta\c{c}\~ao.
+\end{itemize}
+
+\section{Blocos Funcionais: Implementa\c{c}\~ao e Testes}
+
+O processador \'e formado por blocos independentes, cada um em seu arquivo em \texttt{rtl/}, parametrizados e testados isoladamente antes da integra\c{c}\~ao. A Tabela~II resume cada bloco e o \textit{testbench} que o valida; esta se\c{c}\~ao descreve o que cada um faz e o que cada teste verifica.
+
+\begin{table*}[!t]
+\caption{Blocos funcionais e testes de cada bloco}
+\centering
+\scriptsize
+\setlength{\tabcolsep}{4pt}
+\begin{tabular}{@{}l>{\raggedright\arraybackslash}p{4.8cm}l c>{\raggedright\arraybackslash}p{4.6cm}@{}}
+\toprule
+Bloco (\texttt{rtl/}) & Fun\c{c}\~ao & \textit{Testbench} & Verif. & O que o teste verifica \\
+\midrule
+\texttt{instruction\_memory} & ROM de instru\c{c}\~oes, leitura combinacional, carga por \texttt{\$readmemb} & \texttt{tb\_instruction\_memory} & 7 & cada endere\c{c}o devolve a palavra carregada do \texttt{.bin} \\
+\texttt{register\_file} & 32 registradores, 2 leituras e 1 escrita, \$0 fixo em zero, \textit{write-first} & \texttt{tb\_register\_file} & 9 & escrita e leitura, \$0 imut\'avel, escrita e leitura no mesmo ciclo \\
+\texttt{sign\_extend} & extens\~ao de sinal do imediato (16$\rightarrow$32) & \texttt{tb\_sign\_extend} & 8 & positivo, negativo, extremos e zero, em 16$\rightarrow$32 e 8$\rightarrow$16 \\
+\texttt{control\_unit} & sinais de controle a partir do opcode & \texttt{tb\_control\_unit} & 22 & sinais de cada opcode; opcodes trocados por par\^ametro s\~ao reconhecidos \\
+\texttt{alu\_control} & c\'odigo de 4 bits da ULA a partir de \texttt{alu\_op} e funct & \texttt{tb\_alu\_control} & 22 & cada combina\c{c}\~ao; funct trocados por par\^ametro s\~ao reconhecidos \\
+\texttt{alu} & AND, OR, ADD, SUB, SLT, NOR, SLL e flag zero & \texttt{tb\_alu} & 11 & cada opera\c{c}\~ao, casos de borda e flag zero \\
+\texttt{data\_memory} & RAM de dados, escrita s\'incrona, leitura combinacional, porta extra de leitura & \texttt{tb\_data\_memory} & 6 & valores pr\'e-carregados, escrita s\'o com \texttt{mem\_write} \\
+\texttt{if\_id\_register} & registrador IF/ID com \textit{stall} e \textit{flush} & \texttt{tb\_if\_id\_register} & 8 & carga normal, \textit{stall} segura, \textit{flush} vira \texttt{nop}, prioridade \\
+\texttt{id\_ex\_register} & registrador ID/EX com \textit{flush} (bolha) & \texttt{tb\_id\_ex\_register} & 6 & propaga\c{c}\~ao de dados e controle, bolha zera o controle \\
+\texttt{ex\_mem\_register} & registrador EX/MEM & \texttt{tb\_ex\_mem\_register} & 3 & propaga\c{c}\~ao \\
+\texttt{mem\_wb\_register} & registrador MEM/WB & \texttt{tb\_mem\_wb\_register} & 4 & propaga\c{c}\~ao \\
+\texttt{forwarding\_unit} & sele\c{c}\~ao dos operandos da ULA (banco, EX/MEM, MEM/WB) & \texttt{tb\_forwarding\_unit} & 14 & EX/MEM, MEM/WB, prioridade, \$0 n\~ao encaminhado, sem perigo \\
+\texttt{hazard\_detection\_unit} & \textit{stall} de \textit{load-use} e \textit{flush} do salto & \texttt{tb\_hazard\_detection\_unit} & 15 & \textit{load-use} em rs e rt, desvio dependente, \textit{flush} \\
+\texttt{seven\_seg\_decoder} & valor de 4 bits $\rightarrow$ 7 segmentos (ativo em baixo) & \texttt{tb\_seven\_seg\_decoder} & 16 & os 16 valores, de 0 a F \\
+\bottomrule
+\end{tabular}
+\end{table*}
+
+\subsection{Mem\'orias de Instru\c{c}\~oes e de Dados}
+
+As duas mem\'orias s\~ao parametrizadas pela largura da palavra e pelo n\'umero de palavras (\texttt{MEM\_WORDS}; na placa, 64) e endere\c{c}adas em bytes, como no MIPS: os dois bits baixos s\~ao ignorados. A de instru\c{c}\~oes \'e s\'o de leitura e \'e carregada do arquivo \texttt{.bin} (bin\'ario puro, uma palavra por linha) por \texttt{\$readmemb}; posi\c{c}\~oes sem programa valem zero, que \'e um \texttt{nop}. A de dados tem escrita s\'incrona e leitura combinacional, e uma segunda porta s\'o de leitura (\texttt{debug\_addr}/\texttt{debug\_data}) que os mostradores usam sem interferir no processador. Ter as duas mem\'orias separadas \'e o que elimina o perigo estrutural (Se\c{c}\~ao~V).
+
+\subsection{Banco de Registradores}
+
+S\~ao 32 registradores (\texttt{REG\_ADDR\_WIDTH}~$=5$) com duas leituras combinacionais e uma escrita s\'incrona; \$0 \'e sempre zero. A leitura \'e \textit{write-first} (Listing~1): se o WB escreve no registrador que o ID est\'a lendo, a leitura j\'a devolve o valor novo. Isso resolve a depend\^encia de dist\^ancia 3 sem um caminho de encaminhamento a mais. No monociclo esse \textit{bypass} foi removido de prop\'osito: ali a mesma instru\c{c}\~ao l\^e e escreve (\texttt{addi \$s1, \$s1, -1}), e a sa\'ida da ULA voltaria para a pr\'opria entrada no mesmo ciclo, formando um la\c{c}o combinacional.
+
+\begin{lstlisting}[language=VerilogX,caption={Leitura do banco: monociclo (acima) e pipeline (abaixo).}]
+// monociclo: sempre o valor ja' gravado
+assign read_data1 = (read_reg1 == 0) ? 0 : regs[read_reg1];
+// pipeline: write-first
+assign read_data1 = (read_reg1 == 0) ? 0 :
+    (reg_write && write_reg == read_reg1) ? write_data :
+    regs[read_reg1];
+\end{lstlisting}
+
+\subsection{Extens\~ao de Sinal}
+
+Replica o bit de sinal do imediato de 16 bits para a largura do caminho de dados. \'E parametrizada pelas larguras de entrada e de sa\'ida; o \textit{testbench} usa 16$\rightarrow$32, a do processador, e 8$\rightarrow$16, s\'o para provar a parametriza\c{c}\~ao.
+
+\subsection{Unidade de Controle}
+
+Olha s\'o o opcode e gera os sinais da Tabela~III. Os opcodes s\~ao par\^ametros (padr\~ao: codifica\c{c}\~ao MIPS32), e um opcode desconhecido zera todos os sinais. O \textit{testbench} confere cada instru\c{c}\~ao e, com uma segunda inst\^ancia de opcodes trocados, prova que s\~ao os par\^ametros que mandam.
+
+\begin{table}[htbp]
+\caption{Sinais de controle por instru\c{c}\~ao}
+\centering
+\scriptsize
+\setlength{\tabcolsep}{2pt}
+\resizebox{\columnwidth}{!}{%
+\begin{tabular}{@{}lcccccccccc@{}}
+\toprule
+Instr. & reg\_dst & alu\_src & mem\_to\_reg & reg\_wr & mem\_rd & mem\_wr & br\_eq & br\_ne & jump & alu\_op \\
+\midrule
+tipo-R & 1 & 0 & 0 & 1 & 0 & 0 & 0 & 0 & 0 & 10 \\
+\texttt{addi} & 0 & 1 & 0 & 1 & 0 & 0 & 0 & 0 & 0 & 00 \\
+\texttt{lw} & 0 & 1 & 1 & 1 & 1 & 0 & 0 & 0 & 0 & 00 \\
+\texttt{sw} & 0 & 1 & 0 & 0 & 0 & 1 & 0 & 0 & 0 & 00 \\
+\texttt{beq} & 0 & 0 & 0 & 0 & 0 & 0 & 1 & 0 & 0 & 01 \\
+\texttt{bne} & 0 & 0 & 0 & 0 & 0 & 0 & 0 & 1 & 0 & 01 \\
+\texttt{j} & 0 & 0 & 0 & 0 & 0 & 0 & 0 & 0 & 1 & 00 \\
+\bottomrule
+\end{tabular}}
+\end{table}
+
+\subsection{Controle da ULA e ULA}
+
+O controle da ULA combina \texttt{alu\_op} com o campo funct: 00 for\c{c}a soma (\texttt{lw}, \texttt{sw}, \texttt{addi}), 01 for\c{c}a subtra\c{c}\~ao (\texttt{beq}, \texttt{bne}) e 10 decodifica o funct (tipo-R). A ULA executa a opera\c{c}\~ao do c\'odigo de 4 bits (Listing~2). A \texttt{sll} desloca rt (e n\~ao rs) pelo shamt: no EX, o operando A recebe rt e o B, o shamt estendido com zeros. O \texttt{slt} compara com sinal.
+
+\begin{lstlisting}[language=VerilogX,caption={Opera\c{c}\~oes da ULA (\texttt{alu.v}).}]
+case (alu_ctrl)
+  4'b0000: result = a & b;                       // and
+  4'b0001: result = a | b;                       // or
+  4'b0010: result = a + b;                       // add, lw, sw, addi
+  4'b0110: result = a - b;                       // sub
+  4'b0111: result = (a_signed < b_signed) ? 1 : 0; // slt
+  4'b1100: result = ~(a | b);                    // nor
+  4'b0100: result = a << b[4:0];                 // sll
+endcase
+assign zero = (result == 0);
+\end{lstlisting}
+
+\subsection{Registradores de Pipeline}
+
+Os quatro registradores (Tabela~IV) guardam, na borda de subida, tudo o que o est\'agio seguinte precisa, incluindo os sinais de controle, que viajam com a instru\c{c}\~ao at\'e o est\'agio em que s\~ao usados. O IF/ID aceita \textit{stall} (mant\'em o conte\'udo) e \textit{flush} (vira \texttt{nop}, a palavra zero, que equivale a \texttt{sll \$0, \$0, 0}); se os dois chegam juntos, o \textit{flush} ganha. O ID/EX aceita \textit{flush}, que zera o controle, inclusive \texttt{branch\_eq} e \texttt{branch\_ne}, para que uma bolha nunca desvie.
+
+\begin{table}[htbp]
+\caption{Campos dos registradores de pipeline}
+\centering
+\footnotesize
+\begin{tabular}{@{}l>{\raggedright\arraybackslash}p{3.3cm}>{\raggedright\arraybackslash}p{2.7cm}@{}}
+\toprule
+Reg. & Dados & Controle \\
+\midrule
+IF/ID & PC$+$4, instru\c{c}\~ao & --- \\
+ID/EX & PC$+$4, dados lidos 1 e 2, imediato, shamt, funct, rs, rt, rd, alvo do desvio & reg\_dst, alu\_src, mem\_to\_reg, reg\_write, mem\_read, mem\_write, alu\_op, branch\_eq, branch\_ne \\
+EX/MEM & resultado da ULA, dado do \texttt{sw}, reg. destino & reg\_write, mem\_to\_reg, mem\_read, mem\_write \\
+MEM/WB & dado lido, resultado da ULA, reg. destino & reg\_write, mem\_to\_reg \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{Unidades de Encaminhamento e de Detec\c{c}\~ao de Perigos}
+
+A \texttt{forwarding\_unit} escolhe de onde vem cada operando da ULA, e a \texttt{hazard\_detection\_unit} decide quando parar o pipeline. As duas s\~ao descritas com os perigos que resolvem, na Se\c{c}\~ao~V.
+
+\subsection{Topo da Placa e Mostradores}
+
+O \texttt{de10lite\_top\_pipeline.v} n\~ao faz parte do processador: adapta o \texttt{mips\_pipeline\_top} \`a placa. Ele cont\'em o divisor de clock (que n\~ao \'e zerado pelo reset, porque o PC tem reset s\'incrono e precisa de bordas de clock para zerar), um varredor que l\^e v[0] a v[5] pela porta extra da mem\'oria de dados e guarda os 4 bits baixos de cada elemento, e seis \texttt{seven\_seg\_decoder}. \'E o mesmo topo do monociclo, com a mesma pinagem; muda s\'o o processador instanciado. O \texttt{tb\_de10lite\_top\_pipeline} roda o programa pelo topo e confere os seis mostradores (Se\c{c}\~ao~VII).
+
+\section{Caminho de Dados Completo com Pipeline}
+
+O caminho de dados foi dividido em cinco est\'agios separados pelos quatro registradores de pipeline (Fig.~\ref{fig:datapath} e Tabela~V). O PC, os somadores de PC$+$4 e do endere\c{c}o de desvio e os multiplexadores de encaminhamento ficam no m\'odulo integrador, \texttt{mips\_pipeline\_top.v}. A Fig.~\ref{fig:pipeline} mostra as primeiras instru\c{c}\~oes do programa avan\c{c}ando pelos est\'agios.
+
+\begin{figure*}[!t]
+\centering
+\resizebox{\textwidth}{!}{\input{fig/datapath.tex}}
+\caption{Caminho de dados do MIPSort com pipeline de cinco est\'agios. Os alvos de desvio e de salto s\~ao calculados no ID; o salto \'e decidido no ID e o desvio, no EX, pelo comparador rs$=$rt ligado \`as sa\'idas do encaminhamento. Em azul, o encaminhamento de EX/MEM e, em verde, o de MEM/WB para as entradas da ULA; o mesmo dado de MEM/WB volta ao banco de registradores. Em tracejado, os sinais de controle das unidades de encaminhamento e de detec\c{c}\~ao de perigos (\textit{stall} do PC e do IF/ID, bolha no ID/EX e \textit{flush} do IF/ID) e do desvio tomado (\textit{flush} do IF/ID e do ID/EX).}
+\label{fig:datapath}
+\end{figure*}
+
+\begin{table}[htbp]
+\caption{Est\'agios do pipeline}
+\centering
+\footnotesize
+\begin{tabular}{@{}l>{\raggedright\arraybackslash}p{6.4cm}@{}}
+\toprule
+Est. & Fun\c{c}\~ao e blocos \\
+\midrule
+IF & busca a instru\c{c}\~ao em PC e calcula PC$+$4; escolhe o pr\'oximo PC (desvio tomado no EX $>$ \textit{stall} $>$ salto $>$ PC$+$4) (\texttt{instruction\_memory}) \\
+ID & decodifica, l\^e o banco, estende o imediato, \textbf{decide o \texttt{j}} e calcula os alvos de desvio e de salto (\texttt{control\_unit}, \texttt{register\_file}, \texttt{sign\_extend}) \\
+EX & opera\c{c}\~ao na ULA com operandos encaminhados e \textbf{decis\~ao de \texttt{beq}/\texttt{bne}} pelo comparador rs$=$rt (\texttt{alu}, \texttt{alu\_control}, \texttt{forwarding\_unit}) \\
+MEM & l\^e (\texttt{lw}) ou escreve (\texttt{sw}) a mem\'oria (\texttt{data\_memory}) \\
+WB & escolhe ULA ou mem\'oria e escreve no banco \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{figure}[htbp]
+\centerline{\onda{fig/01_pipeline.png}}
+\caption{In\'icio do programa no pipeline: a cada ciclo, uma instru\c{c}\~ao nova entra em IF e as anteriores avan\c{c}am para ID, EX, MEM e WB.}
+\label{fig:pipeline}
+\end{figure}
+
+\textit{Corre\c{c}\~ao de integra\c{c}\~ao.} Os sinais \texttt{memwb\_write\_reg} e \texttt{memwb\_reg\_write} eram ligados \`a \texttt{forwarding\_unit} antes de serem declarados. O Icarus Verilog aceita, mas pelo padr\~ao o uso antes da declara\c{c}\~ao cria um fio impl\'icito de 1 bit, e a redeclara\c{c}\~ao posterior (de 5 bits) n\~ao \'e permitida. As declara\c{c}\~oes foram movidas para antes do primeiro uso, sem alterar o comportamento.
+
+\section{Perigos: Como Surgem e Como Foram Resolvidos}
+
+\subsection{Como os perigos surgem}
+
+No monociclo, cada instru\c{c}\~ao termina antes de a pr\'oxima come\c{c}ar. No pipeline, at\'e cinco est\~ao em execu\c{c}\~ao ao mesmo tempo. Uma instru\c{c}\~ao l\^e seus registradores no ID (2\textsuperscript{o} ciclo) e escreve no WB (5\textsuperscript{o} ciclo). Se a instru\c{c}\~ao $i$ produz um registrador e $i+k$ o consome, o consumidor l\^e no ciclo $i+k+1$ e o produtor escreve no ciclo $i+4$. Com o banco \textit{write-first}, a leitura s\'o \'e correta se $k \geq 3$; para $k=1$ e $k=2$ o consumidor l\^e o valor antigo: \'e o \textbf{perigo de dados}. O resultado de uma conta j\'a existe no fim do EX da produtora (em EX/MEM para $k=1$, em MEM/WB para $k=2$), mas o do \texttt{lw} s\'o existe no fim do MEM: se a instru\c{c}\~ao seguinte precisa dele no EX, ele ainda n\~ao existe (\textbf{load-use}). O \textbf{perigo de controle} vem do desvio: o \texttt{beq}/\texttt{bne} \'e decidido no EX, e o IF j\'a buscou as duas instru\c{c}\~oes seguintes; o \texttt{j} \'e decidido no ID, e a seguinte j\'a foi buscada. O \textbf{perigo estrutural} n\~ao ocorre: as mem\'orias s\~ao separadas e o banco l\^e e escreve no mesmo ciclo.
+
+A Tabela~VI mostra onde esses perigos aparecem no programa. Todos os perigos de dados t\^em dist\^ancia 1 ou 2, e os tr\^es testes do programa ($i<n$, $j<0$ e $v[j]>v[j+1]$) seguem o padr\~ao \texttt{slt} seguido de \texttt{beq}/\texttt{bne}. Durante a ordena\c{c}\~ao do vetor do enunciado, o encaminhamento agiu em 87 ciclos (62 operandos vindos de EX/MEM e 26 de MEM/WB), houve 10 \textit{stalls} de \textit{load-use}, 5 desvios tomados e 13 saltos.
+
+\begin{table}[htbp]
+\caption{Perigos no \texttt{sort.asm} e tratamento}
+\centering
+\footnotesize
+\begin{tabular}{@{}>{\raggedright\arraybackslash}p{3.1cm}c>{\raggedright\arraybackslash}p{3.1cm}@{}}
+\toprule
+Trecho (produtor $\rightarrow$ consumidor) & $k$ & Perigo e tratamento \\
+\midrule
+\texttt{addi \$t0} $\rightarrow$ \texttt{sw \$t0} ($\times$6) & 1 & dados: \textit{forwarding} EX/MEM \\
+\texttt{addi \$a0} $\rightarrow$ 1\textsuperscript{o} \texttt{sw} & 2 & dados: \textit{forwarding} MEM/WB \\
+\texttt{addi \$s0}/\texttt{\$s1} $\rightarrow$ \texttt{slt} & 1 & dados: \textit{forwarding} EX/MEM \\
+\texttt{slt \$t0} $\rightarrow$ \texttt{beq}/\texttt{bne} ($\times$3) & 1 & dados: \textit{forwarding} para o comparador no EX \\
+\texttt{sll \$t1} $\rightarrow$ \texttt{add} & 1 & dados: \textit{forwarding} EX/MEM \\
+\texttt{add \$t2} $\rightarrow$ \texttt{lw \$t3} / \texttt{lw \$t4} & 1 / 2 & dados: \textit{forwarding} EX/MEM / MEM/WB \\
+\texttt{lw \$t4} $\rightarrow$ \texttt{slt \$t0,\$t4,\$t3} & 1 & \textbf{load-use}: 1 bolha + \textit{forwarding} MEM/WB \\
+\texttt{beq}/\texttt{bne} tomado & --- & controle: descarta 2 instru\c{c}\~oes \\
+\texttt{j for2tst}, \texttt{j for1tst} & --- & controle: descarta 1 instru\c{c}\~ao \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{O que acontece sem tratamento}
+
+Para mostrar que os perigos s\~ao reais, geramos variantes do \texttt{mips\_pipeline\_top.v} com um mecanismo desligado por vez e rodamos o programa original (Tabela~VII). Cada falha tem uma causa direta:
+\begin{itemize}
+\item \textit{Sem forwarding:} o primeiro \texttt{sw} grava 0 em v[0] em vez de 8, porque l\^e \$t0 no ID antes de o \texttt{addi} logo acima escrever. Cada \texttt{sw} grava o valor do \texttt{addi} anterior, e o vetor sai deslocado.
+\item \textit{Sem stall:} o \texttt{slt} depois do \texttt{lw \$t4} recebe de EX/MEM o resultado da ULA do \texttt{lw}, que \'e o \textbf{endere\c{c}o} de v[j+1], e n\~ao o valor lido. S\'o a primeira compara\c{c}\~ao acerta (4 $<$ 8, por coincid\^encia).
+\item \textit{Sem flush:} a instru\c{c}\~ao seguinte ao \texttt{j for1tst} \'e o \texttt{j done}; ela executa, e o programa termina na primeira volta do la\c{c}o externo, com o vetor intacto.
+\end{itemize}
+
+\begin{table}[htbp]
+\caption{Programa original em pipelines sem tratamento}
+\centering
+\footnotesize
+\begin{tabular}{@{}lcc@{}}
+\toprule
+Variante do hardware & Vetor final & Certo? \\
+\midrule
+Completo (forwarding $+$ stall $+$ flush) & 1 3 4 7 8 9 & sim \\
+Sem forwarding & 0 8 3 7 1 9 & n\~ao \\
+Sem stall de load-use & 3 8 7 1 9 4 & n\~ao \\
+Sem flush & 8 3 7 1 9 4 & n\~ao \\
+Sem nenhum tratamento & 0 8 3 7 1 9 & n\~ao \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{Encaminhamento (forwarding)}
+
+No monociclo, os operandos da ULA v\^em direto do banco. No pipeline, um multiplexador antes da ULA escolhe entre o banco e os valores ainda n\~ao escritos em EX/MEM e MEM/WB (Listing~3). A \texttt{forwarding\_unit} compara rs e rt da instru\c{c}\~ao em EX com o destino das instru\c{c}\~oes \`a frente, ignora \$0 e d\'a prioridade a EX/MEM, o valor mais novo. O dado do \texttt{sw} e os operandos do comparador do desvio tamb\'em passam por esse multiplexador. A Fig.~\ref{fig:dfwd} mostra o encaminhamento na grava\c{c}\~ao do vetor, e a Fig.~\ref{fig:fwd}, a mesma situa\c{c}\~ao na forma de onda.
+
+\begin{figure*}[!t]
+\centering
+\begin{minipage}[t]{0.40\textwidth}
+\centering\textbf{\footnotesize Monociclo (\texttt{mips\_monociclo\_top.v})}
+\begin{lstlisting}[language=VerilogX]
+// operandos direto do banco
+wire [WIDTH-1:0] alu_operand_a =
+    is_sll ? read_data2 : read_data1;
+wire [WIDTH-1:0] alu_operand_b =
+    is_sll  ? shamt_ext :
+    alu_src ? sign_ext_imm : read_data2;
+\end{lstlisting}
+\end{minipage}\hfill
+\begin{minipage}[t]{0.57\textwidth}
+\centering\textbf{\footnotesize Pipeline (\texttt{mips\_pipeline\_top.v} e \texttt{forwarding\_unit.v})}
+\begin{lstlisting}[language=VerilogX]
+// mux de encaminhamento antes da ULA (operando B e' analogo)
+wire [WIDTH-1:0] alu_in_a_fwd =
+    (forward_a == 2'b10) ? exmem_alu_result :      // k = 1
+    (forward_a == 2'b01) ? memwb_write_back_data : // k = 2
+                           idex_read_data1;        // banco
+// forwarding_unit: EX/MEM tem prioridade, $0 nunca e' encaminhado
+if (ex_mem_reg_write && ex_mem_rd != 0 && ex_mem_rd == id_ex_rs)
+    forward_a = 2'b10;
+else if (mem_wb_reg_write && mem_wb_rd != 0 && mem_wb_rd == id_ex_rs)
+    forward_a = 2'b01;
+\end{lstlisting}
+\end{minipage}
+\vspace{2pt}
+\lstcap{Operandos da ULA: no monociclo v\^em do banco; no pipeline passam pelo encaminhamento.}
+\vspace{6pt}
+\diag{fig/d_fwd.tex}\\[2pt]
+\legenda
+\caption{Encaminhamento na grava\c{c}\~ao do vetor (simula\c{c}\~ao, ciclos contados desde o fim do reset). Cada \texttt{sw} est\'a logo depois do \texttt{addi} que produz \$t0 ($k=1$) e recebe o valor de EX/MEM (EX$^{M}$); o primeiro tamb\'em recebe \$a0 de MEM/WB (EX$^{W}$).}
+\label{fig:dfwd}
+\end{figure*}
+
+\begin{figure}[htbp]
+\centerline{\onda{fig/04_forwarding.png}}
+\caption{Encaminhamento na forma de onda: \texttt{forward\_a} e \texttt{forward\_b} alternam entre 10 (EX/MEM) e 01 (MEM/WB) durante a grava\c{c}\~ao do vetor.}
+\label{fig:fwd}
+\end{figure}
+
+\subsection{Stall de load-use}
+
+O encaminhamento n\~ao resolve o \textit{load-use}, porque o dado ainda n\~ao existe. A \texttt{hazard\_detection\_unit} (Listing~4) olha a instru\c{c}\~ao em ID/EX: se \'e um \texttt{lw} cujo destino \'e rs ou rt da instru\c{c}\~ao em IF/ID, congela o PC e o IF/ID e zera o controle do ID/EX, inserindo uma bolha. No ciclo seguinte, o \texttt{lw} est\'a no WB e o valor chega por MEM/WB (Figs.~\ref{fig:dlu} e~\ref{fig:lu}). A unidade tamb\'em tem as condi\c{c}\~oes de \textit{stall} de desvio dependente, usadas quando o desvio era decidido no ID; com o desvio no EX e os operandos encaminhados, o m\'odulo integrador as desativa (\texttt{id\_is\_branch} $=$ 0).
+
+\begin{lstlisting}[language=VerilogX,caption={Detec\c{c}\~ao do \textit{load-use} (\texttt{hazard\_detection\_unit.v}).}]
+assign depends_on_id_ex = (id_ex_write_reg != 0) &&
+    ((id_ex_write_reg == if_id_rs) ||
+     (id_ex_write_reg == if_id_rt));
+assign load_use_hazard = id_ex_mem_read && depends_on_id_ex;
+assign pc_write    = ~stall;  // congela o PC
+assign if_id_stall =  stall;  // congela o IF/ID
+assign id_ex_flush =  stall;  // bolha no ID/EX
+\end{lstlisting}
+
+\begin{figure*}[!t]
+\centering
+\diag{fig/d_loaduse.tex}\\[2pt]
+\legenda
+\caption{\textit{Load-use} no la\c{c}o interno (simula\c{c}\~ao). O \texttt{lw \$t4} est\'a em EX no ciclo 35 e o \texttt{slt} precisa de \$t4: o \textit{stall} segura \texttt{slt} e \texttt{beq} no ciclo 36 e insere uma bolha; no ciclo 37 o \texttt{slt} recebe \$t4 de MEM/WB. Os outros operandos chegam por EX/MEM: \$s1 do \texttt{addi}, \$t0 do \texttt{slt} para o \texttt{bne} e o \texttt{beq}, \$t1 do \texttt{sll} e \$t2 do \texttt{add}.}
+\label{fig:dlu}
+\end{figure*}
+
+\begin{figure}[htbp]
+\centerline{\onda{fig/02_load_use.png}}
+\caption{\textit{Load-use} na forma de onda: com \texttt{lw \$t4} em ID/EX e \texttt{slt} usando \$t4 em IF/ID, \texttt{pc\_write} cai, o IF/ID \'e mantido e uma bolha entra no EX.}
+\label{fig:lu}
+\end{figure}
+
+\subsection{Descarte em desvios e saltos (perigos de controle)}
+
+No monociclo, o pr\'oximo PC \'e escolhido no mesmo ciclo, e nada foi buscado antes da decis\~ao. No pipeline (Listing~5), o desvio \'e decidido no EX, com os operandos j\'a encaminhados; quando tomado, tem prioridade sobre tudo no PC, por ser a instru\c{c}\~ao mais antiga, e descarta as duas instru\c{c}\~oes buscadas depois dele (IF/ID e ID/EX). O salto \'e decidido no ID e descarta s\'o o IF/ID; um salto parado por \textit{stall} s\'o dispara o descarte quando o pipeline volta a andar. Os alvos s\~ao calculados no ID, e o do desvio viaja no ID/EX, para que o somador n\~ao fique no caminho entre o EX e o PC:
+\begin{align}
+\textit{taken} &= (\textit{branch\_eq} \land \textit{eq}) \lor (\textit{branch\_ne} \land \lnot \textit{eq})\\
+\textit{alvo}_{br} &= (PC+4) + (\textit{imm} \ll 2)\\
+\textit{alvo}_{j} &= \{(PC+4)[31{:}28],\ \textit{address}[25{:}0],\ 00\}
+\end{align}
+
+\textit{Por que o desvio \'e decidido no EX.} Na primeira vers\~ao da 3\textsuperscript{a} entrega, o desvio era decidido no ID, com 1 ciclo de descarte. A an\'alise de timing mostrou que o caminho mais lento ficava inteiro nesse est\'agio (ler o banco, comparar 32 bits, escolher o PC e descartar o IF/ID, cerca de 20~ns), limitando o pipeline a 50~MHz; al\'em disso, cada \texttt{slt} seguido de desvio exigia 2 ciclos de \textit{stall}. No EX, com os operandos encaminhados, esses \textit{stalls} desaparecem e o clock m\'aximo sobe para 57~MHz (Se\c{c}\~ao~VIII).
+
+\begin{figure*}[!t]
+\centering
+\begin{minipage}[t]{0.40\textwidth}
+\centering\textbf{\footnotesize Monociclo}
+\begin{lstlisting}[language=VerilogX]
+wire branch_taken = (branch_eq & alu_zero)
+                  | (branch_ne & ~alu_zero);
+// Mux do PC: jump > branch > sequencial
+assign next_pc = jump         ? jump_target   :
+                 branch_taken ? branch_target :
+                                pc_plus4;
+\end{lstlisting}
+\end{minipage}\hfill
+\begin{minipage}[t]{0.57\textwidth}
+\centering\textbf{\footnotesize Pipeline}
+\begin{lstlisting}[language=VerilogX]
+// desvio decidido no EX, com operandos encaminhados
+wire ex_equal = (alu_in_a_fwd == alu_in_b_fwd);
+assign ex_branch_taken = (idex_branch_eq &  ex_equal)
+                       | (idex_branch_ne & ~ex_equal);
+always @(posedge clk)
+  if      (reset)           pc <= 0;
+  else if (ex_branch_taken) pc <= idex_branch_target; // mais antigo
+  else if (!pc_write)       pc <= pc;                 // stall
+  else if (id_jump)         pc <= jump_target;
+  else                      pc <= pc_plus4;
+// desvio tomado: descarta IF/ID e ID/EX; salto: so' IF/ID
+assign if_id_flush = hdu_if_id_flush | ex_branch_taken;
+assign id_ex_flush = hdu_id_ex_flush | ex_branch_taken;
+\end{lstlisting}
+\end{minipage}
+\vspace{2pt}
+\lstcap{Escolha do pr\'oximo PC: no monociclo, no mesmo ciclo; no pipeline, com prioridade para o desvio no EX e descarte das instru\c{c}\~oes buscadas errado.}
+\vspace{6pt}
+\diag{fig/d_flush.tex}\\[2pt]
+\legenda
+\caption{Descarte (simula\c{c}\~ao). O \texttt{bne} \'e tomado no EX no ciclo 21 ($j<0$): \texttt{sll} e \texttt{add}, buscadas errado, s\~ao descartadas e seguem como bolhas. O \texttt{j for1tst} \'e decidido no ID no ciclo 24 e descarta o \texttt{j done}, que \'e exatamente a instru\c{c}\~ao que, sem descarte, encerraria o programa.}
+\label{fig:dflush}
+\end{figure*}
+
+\begin{figure}[htbp]
+\centerline{\onda{fig/03_flush.png}}
+\caption{Descarte na forma de onda: o \texttt{bne} tomado no EX leva o PC a 120 (\texttt{exit2}) e ativa \texttt{if\_id\_flush} e \texttt{id\_ex\_flush}; o \texttt{j} seguinte, decidido no ID, ativa s\'o o \texttt{if\_id\_flush}.}
+\label{fig:flush}
+\end{figure}
+
+\section{Solu\c{c}\~ao Alternativa no Software: Assembly com nops}
+
+Sem tratamento no hardware, quem resolve os perigos \'e o programa. Para comparar, escrevemos o \texttt{sort\_nops.asm}: o mesmo programa, na mesma ordem, com \texttt{nop}s para rodar certo num pipeline \textbf{sem nenhum tratamento}, seguindo tr\^es regras derivadas da Se\c{c}\~ao~V-A: (1) o consumidor fica pelo menos 3 instru\c{c}\~oes depois do produtor, inclusive depois de \texttt{lw}; (2) 2 \texttt{nop}s depois de cada \texttt{beq}/\texttt{bne}, decididos no EX; (3) 1 \texttt{nop} depois de cada \texttt{j}, decidido no ID.
+
+\begin{figure}[htbp]
+\centering
+\begin{minipage}[t]{0.47\columnwidth}
+\centering\textbf{\scriptsize sort.asm}
+\begin{lstlisting}[language=MIPS]
+sll  $t1,$s1,2
+add  $t2,$a0,$t1
+lw   $t3,0($t2)
+lw   $t4,4($t2)
+slt  $t0,$t4,$t3
+beq  $t0,$0,exit2
+sw   $t4,0($t2)
+\end{lstlisting}
+\end{minipage}\hfill
+\begin{minipage}[t]{0.50\columnwidth}
+\centering\textbf{\scriptsize sort\_nops.asm}
+\begin{lstlisting}[language=MIPS]
+sll  $t1,$s1,2
+nop
+nop          # regra 1
+add  $t2,$a0,$t1
+nop
+nop          # regra 1
+lw   $t3,0($t2)
+lw   $t4,4($t2)
+nop
+nop          # regra 1
+slt  $t0,$t4,$t3
+nop
+nop          # regra 1
+beq  $t0,$0,exit2
+nop
+nop          # regra 2
+sw   $t4,0($t2)
+\end{lstlisting}
+\end{minipage}
+\caption{Mesmo trecho do la\c{c}o interno: 7 instru\c{c}\~oes no original, 17 com os \texttt{nop}s.}
+\end{figure}
+
+O programa passa de 33 para 70 instru\c{c}\~oes (37 \texttt{nop}s) e ordena o vetor corretamente no pipeline sem tratamento, em 377 ciclos; tamb\'em roda certo no monociclo (352 ciclos). Ele foi montado com a mesma codifica\c{c}\~ao do montador da equipe, conferida bit a bit contra o \texttt{sort\_program.bin}. Os \texttt{nop}s s\~ao a solu\c{c}\~ao mais simples, mas a mais cara: s\~ao inseridos em todo lugar onde \textit{poderia} haver perigo, enquanto o hardware s\'o para quando o perigo de fato acontece e encaminha o valor nos outros casos. Al\'em disso, o programa fica preso a este pipeline. A Tabela~VIII compara as solu\c{c}\~oes.
+
+\begin{table}[htbp]
+\caption{Solu\c{c}\~ao em hardware $\times$ em software (vetor 8 3 7 1 9 4)}
+\centering
+\footnotesize
+\begin{tabular}{@{}>{\raggedright\arraybackslash}p{3.6cm}ccc@{}}
+\toprule
+Processador / programa & Instr. & Ciclos & Placa \\
+\midrule
+Monociclo / \texttt{sort.asm} & 33 & 160 & 32,0 s \\
+Pipeline completo / \texttt{sort.asm} & 33 & \textbf{195} & \textbf{7,8 s} \\
+Pipeline sem tratamento / \texttt{sort\_nops.asm} & 70 & 377 & 15,1 s \\
+Monociclo / \texttt{sort\_nops.asm} & 70 & 352 & 70,4 s \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\section{Integra\c{c}\~ao e Testes do Sistema}
+
+\subsection{Su\'ite de testbenches}
+
+Al\'em dos 14 \textit{testbenches} de bloco da Tabela~II, sete testam o sistema integrado (Tabela~IX). No total, s\~ao 21 \textit{testbenches} com 256 verifica\c{c}\~oes e nenhuma falha (Icarus Verilog 12). Os testes de desvio seguem uma regra: toda instru\c{c}\~ao que deve ser pulada escreve num registrador ou palavra de mem\'oria exclusivo, conferido como zero no final, para que um desvio que n\~ao pula ou um descarte que falha n\~ao fique mascarado. O clock lento existe s\'o no topo da placa, ent\~ao n\~ao afeta os testes do processador, que geram o pr\'oprio clock. A vers\~ao monociclo mant\'em seus 14 \textit{testbenches}, todos passando.
+
+\begin{table}[htbp]
+\caption{Testes do sistema integrado}
+\centering
+\footnotesize
+\begin{tabular}{@{}lc>{\raggedright\arraybackslash}p{3.4cm}@{}}
+\toprule
+Testbench & Verif. & O que verifica \\
+\midrule
+tb\_mips\_pipeline\_top & 12 & programa de fuma\c{c}a: estado final do banco e da mem\'oria \\
+tb\_pipeline\_hazards & 27 & \textit{forwarding} EX/MEM e MEM/WB em rs e rt, \$0, \textit{load-use} em rs, rt, \texttt{sw} e \texttt{sll} \\
+tb\_branch\_jump\_pipeline & 21 & \texttt{beq}/\texttt{bne} tomado e n\~ao tomado, la\c{c}o para tr\'as, \texttt{j} \\
+tb\_branch\_operands\_pipeline & 10 & desvio dependente de resultado em EX e MEM \\
+tb\_branch\_ex\_pipeline & 17 & 2 descartes, \textit{forwarding} no desvio, desvio $\times$ salto, salto em \textit{stall} \\
+tb\_sort\_program & 14 & programa de ordena\c{c}\~ao completo \\
+tb\_de10lite\_top\_pipeline & 4 & topo da placa: divisor, varredor, 6 mostradores, reset \\
+\midrule
+\textbf{Total (com os 14 de bloco)} & \textbf{256} & 0 falhas \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{Teste de muta\c{c}\~ao}
+
+Para medir se os \textit{testbenches} detectam defeitos de fato, um script injeta 98 defeitos artificiais (mutantes) em c\'opias do RTL, um por vez --- por exemplo, desligar um caminho de encaminhamento, fazer a detec\c{c}\~ao de perigos ignorar rt, truncar o comparador de desvio, tirar o descarte do ID/EX ou fazer a mem\'oria escrever sempre --- e roda a su\'ite inteira. Um mutante \'e detectado quando pelo menos um \textit{testbench} falha. Foram detectados 96 dos 98. Os dois sobreviventes s\~ao equivalentes neste projeto: o salto sem os 4 bits altos de PC$+$4 (todos os endere\c{c}os ficam abaixo de 256~MB, e esses bits s\~ao sempre zero) e o que altera o \textit{stall} de desvio dependente, desativado no topo desde que o desvio passou para o EX.
+
+\subsection{Programa de ordena\c{c}\~ao}
+
+O \texttt{sort\_program.bin} tem 33 instru\c{c}\~oes e \'e o mesmo bin\'ario do monociclo, sem nenhuma altera\c{c}\~ao. Ele grava v $=$ \{8, 3, 7, 1, 9, 4\}, ordena por inser\c{c}\~ao e termina no la\c{c}o \texttt{done: j done}. As Figs.~\ref{fig:mem} e~\ref{fig:sorted} mostram a primeira troca e o vetor ordenado, e a Tabela~X, a mem\'oria de dados conferida pelo \texttt{tb\_sort\_program}. Outros sete vetores (decrescente, j\'a ordenado, todos iguais, com repetidos, entre outros) tamb\'em terminam ordenados nas duas vers\~oes.
+
+\begin{figure}[htbp]
+\centerline{\onda{fig/05_mem.png}}
+\caption{Primeira troca: os dois \texttt{sw} do \textit{swap} gravam 3 em v[0] e 8 em v[1].}
+\label{fig:mem}
+\end{figure}
+
+\begin{figure}[htbp]
+\centerline{\onda{fig/06_ordenado.png}}
+\caption{Evolu\c{c}\~ao do vetor e das vari\'aveis $i$, $j$ e $n$ at\'e o vetor ficar ordenado.}
+\label{fig:sorted}
+\end{figure}
+
+\begin{table}[htbp]
+\caption{Mem\'oria de dados antes e depois da ordena\c{c}\~ao}
+\centering
+\footnotesize
+\begin{tabular}{@{}cccc@{}}
+\toprule
+Endere\c{c}o & Elemento & Inicial & Final \\
+\midrule
+0x00 & v[0] & 8 & 1 \\
+0x04 & v[1] & 3 & 3 \\
+0x08 & v[2] & 7 & 4 \\
+0x0C & v[3] & 1 & 7 \\
+0x10 & v[4] & 9 & 8 \\
+0x14 & v[5] & 4 & 9 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\section{An\'alise de Desempenho}
+
+\subsection{Ciclos}
+
+O pipeline termina no m\'aximo uma instru\c{c}\~ao por ciclo, como o monociclo, e ainda perde ciclos enchendo os est\'agios, nas bolhas e nos descartes; contado em ciclos, ele sempre termina depois. Para o vetor do enunciado, a \'ultima escrita no vetor ocorre no ciclo 160 no monociclo e no ciclo 195 no pipeline (CPI $\approx$ 1,22). Os 35 ciclos extras v\^em de 10 \textit{stalls} de \textit{load-use}, 10 ciclos de descarte de desvio (5 desvios $\times$ 2), 12 de descarte de salto e cerca de 3 de enchimento. A primeira vers\~ao, com o desvio no ID, levava 248 ciclos.
+
+\subsection{Clock m\'aximo e tempo de execu\c{c}\~ao}
+
+O ganho do pipeline est\'a no per\'iodo do clock: cada est\'agio executa s\'o uma parte do caminho que o monociclo percorre inteiro em um ciclo. A Tabela~XI traz o clock m\'aximo de cada vers\~ao, obtido no \textit{Timing Analyzer} do Quartus (pior caso, modelo \textit{Slow} 1200~mV 85~$^\circ$C), com cada CPU compilada a 25~MHz apenas para a medi\c{c}\~ao. O tempo \'e o n\'umero de ciclos dividido pela frequ\^encia.
+
+\begin{table}[htbp]
+\caption{Clock m\'aximo e tempo real (vetor 8 3 7 1 9 4)}
+\centering
+\footnotesize
+\begin{tabular}{@{}lccc@{}}
+\toprule
+Vers\~ao & Ciclos & Clock m\'ax. & Tempo \\
+\midrule
+Monociclo & 160 & 33,25 MHz & 4,81 $\mu$s \\
+Pipeline, desvio no ID & 248 & 50,01 MHz & 4,96 $\mu$s \\
+\textbf{Pipeline, desvio no EX} & \textbf{195} & \textbf{57,25 MHz} & \textbf{3,41 $\mu$s} \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Com o desvio no EX, o pipeline \'e \textbf{1,4 vez mais r\'apido} que o monociclo. O ganho fica abaixo do ideal de 5 vezes porque os est\'agios n\~ao t\^em o mesmo tamanho (o mais lento define o clock), os registradores entre eles acrescentam atraso e o pipeline gasta mais ciclos. O caminho mais lento vai do EX/MEM, pela \texttt{forwarding\_unit} e pelo comparador do desvio, at\'e o descarte do ID/EX (cerca de 17~ns).
+
+\section{Demonstra\c{c}\~ao na Placa e V\'ideo}
+
+\subsection{Como executar}
+
+Cada vers\~ao \'e um projeto Quartus (\texttt{mips\_monociclo.qpf} e \texttt{mips\_pipeline.qpf}). O programa carregado na placa fica em \texttt{programas/ao\_vivo/sort\_program.bin}, lido por \texttt{\$readmemb} na compila\c{c}\~ao; um vetor novo \'e gerado pelo montador da equipe e copiado para essa pasta. A grava\c{c}\~ao usa o arquivo \texttt{.sof} no Programmer. Depois de gravar, \texttt{KEY[0]} reinicia o programa e os mostradores acompanham a ordena\c{c}\~ao.
+
+\subsection{Tempo de execu\c{c}\~ao na placa}
+
+Para que a ordena\c{c}\~ao possa ser acompanhada a olho, as duas vers\~oes usam o mesmo clock de base de 25~Hz, que representa o tempo de um est\'agio. O pipeline avan\c{c}a a cada batida (25~Hz); o monociclo percorre os cinco est\'agios em um \'unico ciclo, que precisa durar cinco batidas, e roda a 5~Hz. Esse \'e o modelo ideal, com est\'agios do mesmo tamanho~\cite{patterson}. A Tabela~XII traz os tempos esperados, calculados a partir dos ciclos simulados. O vetor carregado em \texttt{ao\_vivo} \'e o 2 6 4 8 0 3.
+
+\begin{table}[htbp]
+\caption{Tempo na placa com clock de base de 25 Hz}
+\centering
+\footnotesize
+\begin{tabular}{@{}lcccc@{}}
+\toprule
+Vetor & \multicolumn{2}{c}{Monociclo (5 Hz)} & \multicolumn{2}{c}{Pipeline (25 Hz)} \\
+ & ciclos & tempo & ciclos & tempo \\
+\midrule
+8 3 7 1 9 4 & 160 & 32,0 s & 195 & 7,8 s \\
+2 6 4 8 0 3 & 166 & 33,2 s & 202 & 8,1 s \\
+9 8 7 6 5 4 & 232 & 46,4 s & 279 & 11,2 s \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Nesse modelo, o pipeline termina cerca de 4,1 vezes antes; o fator fica abaixo de 5 por causa dos ciclos extras. Rodar as duas vers\~oes com o mesmo n\'umero de hertz n\~ao \'e uma compara\c{c}\~ao justa: nela, o monociclo faria os cinco est\'agios em uma batida, o que no hardware real ele n\~ao consegue.
+
+\subsection{V\'ideo}
+
+O v\'ideo da apresenta\c{c}\~ao do projeto, com a execu\c{c}\~ao na placa, est\'a dispon\'ivel no YouTube: \linkvideo.
+
+\section{Conclus\~ao}
+
+O MIPSort \'e um processador MIPS de 32 bits com pipeline de cinco est\'agios, modular e parametrizado, que executa na DE10-Lite o mesmo programa de ordena\c{c}\~ao do monociclo, sem nenhuma altera\c{c}\~ao no bin\'ario. Cada bloco funcional foi implementado e testado isoladamente e, depois, no sistema integrado: s\~ao 21 \textit{testbenches} com 256 verifica\c{c}\~oes sem falhas, e um teste de muta\c{c}\~ao que detectou 96 de 98 defeitos. Os perigos de dados s\~ao tratados por encaminhamento e por \textit{stall} de \textit{load-use}; os de controle, por descarte, com o salto resolvido no ID e o desvio no EX; e o estrutural n\~ao ocorre por constru\c{c}\~ao. Os experimentos mostraram que cada um desses mecanismos \'e necess\'ario (sem qualquer um deles o vetor sai errado) e que resolver os perigos no hardware custa 195 ciclos, contra 377 com \texttt{nop}s no software. No clock m\'aximo de cada vers\~ao, o pipeline ordena o vetor 1,4 vez mais r\'apido que o monociclo.
+
+\subsection{Gerenciamento do Projeto}
+
+O acompanhamento das tarefas da equipe foi feito em um quadro no Trello: \url{https://trello.com/b/MPkgiGHY/mips-pipeline-arq-de-sistemas-digitais}
+
+\begin{thebibliography}{00}
+\bibitem{patterson} D. A. Patterson and J. L. Hennessy, \textit{Computer Organization and Design -- The Hardware/Software Interface}, 4th ed. Waltham, MA: Morgan Kaufmann, 2012, revised.
+\bibitem{de10lite} Terasic Technologies, \textit{DE10-Lite User Manual}, 2017, placa de desenvolvimento FPGA com Intel MAX10 10M50DAF484C7G. Dispon\'ivel em: \url{https://www.terasic.com.tw}.
+\bibitem{quartus} Intel Corporation, \textit{Intel Quartus Prime Lite Edition User Guide}. Dispon\'ivel em: \url{https://www.intel.com/content/www/us/en/software/programmable/quartus-prime/overview.html}.
+\end{thebibliography}
+
+\end{document}
